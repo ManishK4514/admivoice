@@ -1570,17 +1570,17 @@
     };
 
     const PIPELINE_STAGES = [
-      { name: 'New Enquiry', count: 1420 },
-      { name: 'Contacted', count: 1185 },
-      { name: 'Interested', count: 690 },
-      { name: 'Application Started', count: 482 },
-      { name: 'Documents Submitted', count: 318 },
-      { name: 'Under Review', count: 245 },
-      { name: 'Admitted', count: 186 },
-      { name: 'Enrolled', count: 142 }
+      { name: 'New Enquiry', count: 0 },
+      { name: 'Contacted', count: 0 },
+      { name: 'Interested', count: 0 },
+      { name: 'Application Started', count: 0 },
+      { name: 'Documents Submitted', count: 0 },
+      { name: 'Under Review', count: 0 },
+      { name: 'Admitted', count: 0 },
+      { name: 'Enrolled', count: 0 }
     ];
 
-    const TRACK_STAGES = ['Contacted', 'Interested · 82%', 'Docs Verified', 'Enrolled'];
+    const STAGE_LABEL = { New_Enquiry: 'New Enquiry', Contacted: 'Contacted', Interested: 'Interested', Application_Started: 'Application Started', Unclear: 'Needs follow-up' };
 
     const APP = {
       domain: 'meridian.ac.in',
@@ -1591,15 +1591,12 @@
       autoFlow: true,
       isScanning: false,
       campaignMode: 'Admissions Outreach',
-      callsPlaced: 38,
-      warmLeads: 14,
-      seatsEnrolled: 142,
+      callsPlaced: 0,
+      warmLeads: 0,
+      seatsEnrolled: 0,
+      pipelineLive: false,
       enquiries: 5000,
-      applicants: [
-        { id: 'ananya', name: 'Ananya Sharma', course: 'B.Tech CSE', stageIdx: 1 },
-        { id: 'rohan', name: 'Rohan Verma', course: 'MBA Finance', stageIdx: 0 },
-        { id: 'kavya', name: 'Kavya Reddy', course: 'B.Tech ECE', stageIdx: 2 }
-      ],
+      applicants: [],
       platformTab: 'voice',
       wcMode: 'chat',
       wcMessages: [],
@@ -1921,6 +1918,7 @@
       const a = document.getElementById('badge-automate-count');
       const t = document.getElementById('badge-track-count');
       const e = document.getElementById('badge-enroll-count');
+      if (e) e.title = 'Campus visits booked by AI calls';
       if (a) a.textContent = String(APP.callsPlaced);
       if (t) t.textContent = String(APP.warmLeads);
       if (e) e.textContent = String(APP.seatsEnrolled);
@@ -2071,46 +2069,22 @@
       } else if (APP.constNode === 'track') {
         body.innerHTML =
           '<div class="anim-fade space-y-2">' +
-            APP.applicants.map(function (a) {
-              const enrolled = a.stageIdx >= TRACK_STAGES.length - 1;
+            (APP.applicants.length ? APP.applicants.map(function (a) {
+              const good = a.stage === 'Interested' || a.stage === 'Application_Started';
               return (
                 '<div class="rounded-xl bg-white border border-slate-900/[0.08] px-3 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">' +
                   '<div class="min-w-0">' +
-                    '<div class="text-[12.5px] font-semibold text-[#0F172A] truncate">' + a.name + ' <span class="font-normal text-[11px] text-[#475569]">· ' + a.course + '</span></div>' +
+                    '<div class="text-[12.5px] font-semibold text-[#0F172A] truncate">' + a.initial + ' <span class="font-normal text-[11px] text-[#475569]">· ' + (a.course || 'Enquiry') + '</span></div>' +
+                    '<div class="text-[10.5px] text-[#64748B]">' + [a.link ? 'WhatsApp link ✓' : '', a.visit ? 'Campus visit booked' : '', a.score ? 'Interest ' + a.score : ''].filter(Boolean).join(' · ') + '</div>' +
                   '</div>' +
-                  '<div class="flex items-center gap-2 shrink-0 ml-auto">' +
-                    '<span class="font-mono text-[10.5px] px-2.5 py-0.5 rounded-full border ' +
-                      (enrolled ? 'bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] font-medium' : 'bg-[#F3F0FF] border-[#DDD6FE] text-[#6D28D9]') +
-                    '">' + TRACK_STAGES[a.stageIdx] + '</span>' +
-                    (enrolled
-                      ? '<span class="font-mono text-[10.5px] font-semibold text-[#0F766E]">✓ Seat Locked</span>'
-                      : '<button type="button" data-adv-id="' + a.id + '" class="bg-[#0F172A] hover:bg-[#7C3AED] text-white text-[11px] font-medium px-3 py-1 rounded-full transition cursor-pointer">Advance →</button>') +
-                  '</div>' +
+                  '<span class="font-mono text-[10.5px] px-2.5 py-0.5 rounded-full border shrink-0 ml-auto ' +
+                    (good ? 'bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] font-medium' : 'bg-[#F3F0FF] border-[#DDD6FE] text-[#6D28D9]') +
+                  '">' + (STAGE_LABEL[a.stage] || a.stage) + '</span>' +
                 '</div>'
               );
-            }).join('') +
+            }).join('') : '<div class="text-[12px] text-[#64748B] px-1 py-2">No AI calls yet. Book a demo call below and it shows up here.</div>') +
+            '<div class="text-[10.5px] text-[#94A3B8] px-1 pt-1">Live from real AI calls · initials only</div>' +
           '</div>';
-
-        body.querySelectorAll('[data-adv-id]').forEach(function (b) {
-          b.addEventListener('click', function () {
-            const st = APP.applicants.find(function (x) { return x.id === b.getAttribute('data-adv-id'); });
-            if (!st || st.stageIdx >= TRACK_STAGES.length - 1) return;
-            st.stageIdx += 1;
-            if (st.stageIdx === TRACK_STAGES.length - 1) {
-              APP.seatsEnrolled += 1;
-              APP.warmLeads = Math.max(1, APP.warmLeads - 1);
-              PIPELINE_STAGES[7].count = APP.seatsEnrolled;
-              spawnPacket(['te'], 'emerald', 0.022, 0);
-              spawnPacket(['te'], 'teal', 0.019, 120);
-              renderPipeline();
-              showToast(st.name + ' reached Enrolled — Enroll counter updated to ' + APP.seatsEnrolled);
-            } else {
-              spawnPacket(['te'], 'teal', 0.022, 0);
-            }
-            updateConstellationBadges();
-            renderConstellationBar();
-          });
-        });
       } else {
         const roi = computeROI(APP.enquiries);
         const pct = ((APP.enquiries - 1000) / 24000) * 100;
@@ -2666,6 +2640,18 @@
     }
 
     /* Interactive 8-Stage Horizontal Admission Pipeline */
+    function loadLivePipeline() {
+      fetch('/api/pipeline').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (!d) return;
+        const t = d.totals;
+        [t.calls, t.connected, t.interested, t.application_started, 0, 0, 0, 0].forEach(function (c, i) { PIPELINE_STAGES[i].count = c; });
+        APP.callsPlaced = t.calls; APP.warmLeads = t.interested; APP.seatsEnrolled = t.visits_booked;
+        APP.applicants = d.recent; APP.pipelineLive = true;
+        updateConstellationBadges(); renderPipeline();
+        if (APP.constNode === 'track') renderConstellationBar();
+      }).catch(function () {});
+    }
+
     function renderPipeline() {
       const track = document.getElementById('pipeline-track');
       const summary = document.getElementById('pipeline-stage-summary');
@@ -2673,7 +2659,8 @@
 
       const activeStage = PIPELINE_STAGES[APP.pipelineIdx];
       if (summary && activeStage) {
-        summary.textContent = activeStage.name + ': ' + activeStage.count.toLocaleString('en-IN') + ' applicants (' + APP.domain + ')';
+        summary.textContent = activeStage.name + ': ' + activeStage.count.toLocaleString('en-IN') +
+          (APP.pipelineIdx >= 4 ? ' (updated by your admissions team / CRM)' : ' (live from AI calls)');
       }
 
       track.innerHTML = PIPELINE_STAGES.map(function (st, idx) {
@@ -2771,6 +2758,8 @@
         renderPlatform();
         resetWebConnectMessages();
         renderPipeline();
+        loadLivePipeline();
+        setInterval(loadLivePipeline, 30000);
         renderRoleSwitcher();
         initVoiceCanvas();
         syncFloatingScrollNav();

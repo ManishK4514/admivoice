@@ -246,3 +246,44 @@ export async function handleSync(req, res) {
   const p = await getCollegeProfile({ name: b.name, website: b.website });
   return json(res, 200, { name: p.name, domain: p.domain, source: p.source, pages: p.pages, facts_count: p.source === "website" ? p.facts.split("\n").length - 1 : p.source === "demo" ? 9 : 0, highlights: p.highlights });
 }
+
+// Public, anonymised pipeline for the homepage board (totals + initials only; no names or numbers).
+let pipelineCache = { at: 0, body: null };
+export async function handlePipeline(_req, res) {
+  if (!ensureConfig(res)) return;
+  if (pipelineCache.body && Date.now() - pipelineCache.at < 20_000) return json(res, 200, pipelineCache.body);
+  const r = await bolna(`/v2/agent/${cfg().agentId}/executions?page_size=50&page_number=1`);
+  if (!r.ok) return json(res, 502, { error: "Could not load pipeline." });
+  const rows = (r.data?.data || []).map(toLead);
+  const o = (l) => l.outcome || {};
+  const connected = rows.filter((l) => (l.duration || 0) > 0 && o(l).call_outcome && o(l).call_outcome !== "Unclear");
+  const interested = rows.filter((l) => o(l).call_outcome === "Interested" || ["Interested", "Application_Started"].includes(o(l).pipeline_stage));
+  const started = rows.filter((l) => o(l).pipeline_stage === "Application_Started");
+  const body = {
+    updated_at: new Date().toISOString(),
+    totals: {
+      calls: r.data?.total ?? rows.length,
+      connected: connected.length,
+      interested: interested.length,
+      application_started: started.length,
+      links_accepted: rows.filter((l) => o(l).whatsapp_link_accepted === "Yes").length,
+      visits_booked: rows.filter((l) => o(l).campus_visit === "Booked").length,
+    },
+    recent: rows
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+      .filter((l) => o(l).call_outcome)
+      .slice(0, 5)
+      .map((l) => ({
+        initial: (String(l.name || "?").trim()[0] || "?").toUpperCase() + ".",
+        course: l.course || "",
+        stage: o(l).pipeline_stage || "Contacted",
+        outcome: o(l).call_outcome,
+        score: Number(o(l).interest_score) || null,
+        link: o(l).whatsapp_link_accepted === "Yes",
+        visit: o(l).campus_visit === "Booked",
+        at: l.created_at,
+      })),
+  };
+  pipelineCache = { at: Date.now(), body };
+  return json(res, 200, body);
+}
