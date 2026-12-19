@@ -44,6 +44,37 @@
       <div id="stages" class="mt-4 grid grid-cols-2 md:grid-cols-5 gap-2"></div>
     </section>
 
+    <section id="campaign" class="bg-white rounded-2xl border border-slate-900/[0.07] p-5">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h2 class="font-semibold text-[15px]">Run a campaign</h2>
+          <p class="text-[12.5px] text-[#64748B] mt-0.5">Asha calls up to 10 people as one Bolna batch (2 at a time), starting about 90 seconds after launch. Each call costs Bolna credits.</p>
+        </div>
+      </div>
+      <div class="mt-4 grid md:grid-cols-[1.4fr_1fr] gap-4">
+        <div>
+          <label class="block text-[11.5px] font-medium text-[#334155] mb-1">Contacts, one per line: Name, phone, course (optional)</label>
+          <textarea id="cmp-contacts" rows="5" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] rounded-xl px-3 py-2 text-[13px] focus:outline-none font-mono text-[12px]" placeholder="Ananya, 98765 43210, B.Tech CSE&#10;Rohan, +91 91234 56789, MBA"></textarea>
+        </div>
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-[11.5px] font-medium text-[#334155] mb-1">Language</label>
+              <select id="cmp-lang" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] rounded-xl px-3 py-2 text-[13px] focus:outline-none"><option value="en">English</option><option value="hi">हिन्दी (Hindi)</option></select></div>
+            <div><label class="block text-[11.5px] font-medium text-[#334155] mb-1">College website</label>
+              <input id="cmp-website" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] rounded-xl px-3 py-2 text-[13px] focus:outline-none" placeholder="meridian.ac.in" /></div>
+          </div>
+          <div><label class="block text-[11.5px] font-medium text-[#334155] mb-1">College name (optional)</label>
+            <input id="cmp-college" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] rounded-xl px-3 py-2 text-[13px] focus:outline-none" placeholder="Meridian Institute of Technology" /></div>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button id="cmp-review" class="bg-[#0F172A] hover:bg-[#1E293B] text-white text-[13px] font-semibold px-4 py-2 rounded-full">Review campaign</button>
+            <button id="cmp-launch" class="hidden bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[13px] font-semibold px-4 py-2 rounded-full"></button>
+            <button id="cmp-cancel" class="hidden text-[12.5px] text-[#64748B] hover:text-[#0F172A] px-2">Cancel</button>
+          </div>
+          <p id="cmp-msg" class="text-[12.5px] leading-snug"></p>
+        </div>
+      </div>
+    </section>
+
     <section class="bg-white rounded-2xl border border-slate-900/[0.07] overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-900/[0.06] flex items-center justify-between">
         <h2 class="font-semibold text-[14px]">Leads</h2>
@@ -180,6 +211,55 @@
     document.getElementById("signin-key").value = "";
     tick();
   });
+
+
+  // ---- Campaign launcher ----
+  const COURSES = ["B.Tech CSE", "B.Tech AI and Data Science", "B.Tech ECE", "B.Tech ISE", "BCA", "MBA", "MBA Finance"];
+  const $id = (x) => document.getElementById(x);
+  let pending = null, batchTimer = null;
+  function parseContacts(text) {
+    return text.split(/\n+/).map((line) => line.trim()).filter(Boolean).map((raw) => {
+      const parts = raw.split(/[,\t;|]/).map((x) => x.trim());
+      const phoneIdx = parts.findIndex((x) => /\d{10}/.test(x.replace(/[^\d]/g, "")));
+      const phone = phoneIdx >= 0 ? parts[phoneIdx] : "";
+      const rest = parts.filter((_, i) => i !== phoneIdx);
+      const course = COURSES.find((c) => rest.some((r) => r.toLowerCase() === c.toLowerCase())) || "";
+      const name = rest.find((r) => r && r.toLowerCase() !== course.toLowerCase()) || "";
+      return { raw, name, phone, course };
+    });
+  }
+  function cmpMsg(text, tone) { const m = $id("cmp-msg"); m.textContent = text; m.className = "text-[12.5px] leading-snug " + ({ ok: "text-[#047857]", err: "text-[#B91C1C]", info: "text-[#334155]" }[tone] || ""); }
+  function resetReview() { pending = null; $id("cmp-launch").classList.add("hidden"); $id("cmp-cancel").classList.add("hidden"); $id("cmp-review").classList.remove("hidden"); }
+  $id("cmp-review").onclick = () => {
+    const contacts = parseContacts($id("cmp-contacts").value);
+    const valid = contacts.filter((c) => c.name && c.phone);
+    if (!valid.length) return cmpMsg("Add at least one line like: Ananya, 98765 43210", "err");
+    if (valid.length > 10) return cmpMsg("Up to 10 contacts per campaign in this demo.", "err");
+    pending = { contacts: valid, language: $id("cmp-lang").value, website: $id("cmp-website").value.trim(), college: $id("cmp-college").value.trim() };
+    const skipped = contacts.length - valid.length;
+    cmpMsg(`${valid.length} real call${valid.length === 1 ? "" : "s"} will be placed${skipped ? ` (${skipped} line${skipped === 1 ? "" : "s"} skipped)` : ""}, roughly ₹${valid.length * 5}–${valid.length * 15} in Bolna credits.`, "info");
+    $id("cmp-launch").textContent = `Confirm & launch ${valid.length} call${valid.length === 1 ? "" : "s"}`;
+    $id("cmp-review").classList.add("hidden"); $id("cmp-launch").classList.remove("hidden"); $id("cmp-cancel").classList.remove("hidden");
+  };
+  $id("cmp-cancel").onclick = () => { resetReview(); cmpMsg("", ""); };
+  $id("cmp-launch").onclick = async () => {
+    if (!pending) return;
+    const btn = $id("cmp-launch"); btn.disabled = true; btn.textContent = "Launching…";
+    try {
+      const r = await fetch("/api/campaign", { method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() }, body: JSON.stringify(pending) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Could not launch.");
+      $id("cmp-contacts").value = "";
+      cmpMsg(`✓ Campaign scheduled: ${d.contacts} call${d.contacts === 1 ? "" : "s"} for ${d.college}, starting at ${new Date(d.scheduled_at).toLocaleTimeString()}. Calls appear in Leads below.`, "ok");
+      clearInterval(batchTimer);
+      batchTimer = setInterval(async () => {
+        const s = await (await fetch(`/api/campaign?id=${encodeURIComponent(d.batch_id)}`, { headers: authHeaders() })).json().catch(() => null);
+        if (s && s.status) $id("cmp-msg").textContent = `Campaign ${d.batch_id.slice(0, 8)}…: ${String(s.status).replace(/_/g, " ")}. Calls appear in Leads below.`;
+        if (s && /completed|stopped|failed/i.test(s.status || "")) clearInterval(batchTimer);
+      }, 10000);
+    } catch (e) { cmpMsg(e.message, "err"); }
+    finally { btn.disabled = false; resetReview(); }
+  };
 
   async function tick() { try { await load(); } catch (e) { console.warn(e); } }
   tick();

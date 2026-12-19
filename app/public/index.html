@@ -2035,7 +2035,7 @@
                     '">' + m + '</button>';
                 }).join('') +
               '</div>' +
-              '<button id="run-burst-btn" type="button" class="bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[11.5px] font-semibold px-4 py-1.5 rounded-full transition cursor-pointer shadow-sm">⚡ Fire 10-Lead Call Burst</button>' +
+              '<button id="run-burst-btn" type="button" class="bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[11.5px] font-semibold px-4 py-1.5 rounded-full transition cursor-pointer shadow-sm">⚡ Run a real call campaign ↗</button>' +
             '</div>' +
             '<div class="rounded-xl bg-white border border-slate-900/[0.08] px-3 py-2 flex items-start justify-between gap-2">' +
               '<div class="min-w-0">' +
@@ -2059,11 +2059,8 @@
             [0, 90, 180, 270, 380].forEach(function (d, i) {
               spawnPacket(i % 2 === 0 ? ['ca', 'ae'] : ['ct', 'te'], i % 2 === 0 ? 'violet' : 'teal', 0.024, d);
             });
-            APP.callsPlaced += 10;
-            APP.warmLeads += 2;
-            updateConstellationBadges();
-            renderConstellationBar();
-            showToast('Fired 10-lead ' + APP.campaignMode + ' burst in ' + curLang.full);
+            // real campaigns run from the admin dashboard (they place real, paid calls)
+            window.open('/dashboard#campaign', '_blank');
           });
         }
       } else if (APP.constNode === 'track') {

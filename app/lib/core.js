@@ -287,3 +287,57 @@ export async function handlePipeline(_req, res) {
   pipelineCache = { at: Date.now(), body };
   return json(res, 200, body);
 }
+
+// ---- Campaigns (admin only): up to 10 contacts → one Bolna batch -------------------------------
+const csvCell = (v) => { const s = String(v ?? "").replace(/\r?\n/g, " • "); return /[",]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+const isAdmin = (req) => { const t = cfg().adminToken; return Boolean(t) && req.headers["x-admin-token"] === t; };
+
+export async function handleCampaign(req, res) {
+  if (!ensureConfig(res)) return;
+  if (!isAdmin(req)) return json(res, 401, { error: "Unauthorized" });
+
+  if (req.method === "GET") { // batch status
+    const id = queryParam(req, "id");
+    if (!/^[\w-]{8,64}$/.test(id || "")) return json(res, 400, { error: "Missing batch id." });
+    const r = await bolna(`/batches/${id}`);
+    if (!r.ok || r.data?.agent_id && r.data.agent_id !== cfg().agentId) return json(res, 404, { error: "Unknown campaign." });
+    const d = r.data || {};
+    return json(res, 200, { batch_id: id, status: d.status || d.state || null, scheduled_at: d.scheduled_at || null, total: d.valid_contacts ?? d.total_contacts ?? null, execution_status: d.execution_status || null });
+  }
+  if (req.method !== "POST") return json(res, 405, { error: "Method not allowed" });
+
+  let b; try { b = await readJson(req); } catch { return json(res, 400, { error: "Invalid request." }); }
+  const language = Object.hasOwn(LANGUAGES, b.language) ? b.language : "en";
+  const seen = new Set(); const contacts = []; const rejected = [];
+  for (const c of Array.isArray(b.contacts) ? b.contacts.slice(0, 25) : []) {
+    const phone = normalizeIndianPhone(c?.phone); const name = clean(c?.name, 60);
+    if (!phone || !name) { rejected.push(clean(c?.raw || `${c?.name || ""} ${c?.phone || ""}`, 60)); continue; }
+    if (seen.has(phone)) continue;
+    seen.add(phone);
+    contacts.push({ phone, name: name.split(/\s+/)[0], course: COURSES.includes(c?.course) ? c.course : DEFAULT_COURSE });
+  }
+  if (!contacts.length) return json(res, 400, { error: "No valid contacts. Use one per line: Name, 98765 43210", rejected });
+  if (contacts.length > 10) return json(res, 400, { error: "Up to 10 contacts per campaign in this demo." });
+  const h = istHour();
+  if (h < CALL_START_HOUR || h >= CALL_END_HOUR) return json(res, 400, { error: `Campaigns run between ${CALL_START_HOUR}:00 and ${CALL_END_HOUR}:00 IST.` });
+
+  const college = await getCollegeProfile({ name: b.college, website: b.website });
+  const header = "contact_number,student_name,course,agent_language,college_name,college_facts";
+  const csv = [header, ...contacts.map((c) => [c.phone, c.name, c.course, language, college.name, college.facts].map(csvCell).join(","))].join("\n") + "\n";
+
+  const form = new FormData();
+  form.append("agent_id", cfg().agentId);
+  form.append("file", new Blob([csv], { type: "text/csv" }), "campaign.csv");
+  const cr = await fetch("https://api.bolna.ai/batches", { method: "POST", headers: { Authorization: `Bearer ${cfg().key}` }, body: form });
+  const created = await cr.json().catch(() => ({}));
+  if (!cr.ok || !created.batch_id) return json(res, 502, { error: `Could not create the campaign: ${created.message || created.detail || created.error || cr.status}` });
+
+  const when = new Date(Date.now() + 90_000).toISOString().replace(/\.\d+Z$/, "+00:00");
+  const sf = new FormData(); sf.append("scheduled_at", when);
+  const sr = await fetch(`https://api.bolna.ai/batches/${created.batch_id}/schedule`, { method: "POST", headers: { Authorization: `Bearer ${cfg().key}` }, body: sf });
+  const sched = await sr.json().catch(() => ({}));
+  if (!sr.ok) return json(res, 502, { error: `Campaign created but not scheduled: ${sched.message || sched.detail || sr.status}`, batch_id: created.batch_id });
+
+  console.log(`[campaign] ${created.batch_id}: ${contacts.length} contacts, ${language}, facts=${college.source}, starts ${when}`);
+  return json(res, 200, { batch_id: created.batch_id, contacts: contacts.length, rejected, scheduled_at: when, college: college.name, facts: college.source });
+}
