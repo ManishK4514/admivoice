@@ -187,6 +187,8 @@
     history.replaceState(null, "", `?call=${encodeURIComponent(data.execution_id)}#demo`);
     collegeName = (data.college && data.college.name) || body.college || "the college";
     track(data.execution_id);
+    // the phone is about to ring: tell the browser voice guide to hang up
+    window.dispatchEvent(new CustomEvent("admivoice:quiet", { detail: { reason: "call-placed" } }));
     return data;
   }
   window.AdmivoiceLive = { placeCall };

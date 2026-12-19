@@ -2666,6 +2666,7 @@
         if (available.indexOf(lang) < 0) return;
         if (cur.key && cur.key !== lang) showToast('Real recordings are in English and Hindi. Playing the English call.');
         try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+        window.dispatchEvent(new CustomEvent('admivoice:quiet', { detail: { reason: 'recording' } }));
         if (audio) audio.pause();
         audio = new Audio('/api/showcase?lang=' + lang);
         audio.addEventListener('ended', function () { setUi(false); });

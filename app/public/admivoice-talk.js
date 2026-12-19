@@ -139,9 +139,23 @@
     call.on('error', function (e) {
       showError((e && e.code === 'mint_failed' && serverError) || ERRORS[e && e.code] || "Couldn't start the conversation. Try again shortly.");
     });
-    call.on('call-end', function () { render('ended'); $('tav-hint').textContent = 'Want a real phone call? Use the demo form below.'; });
+    call.on('call-end', function () {
+      render('ended');
+      $('tav-hint').textContent = quietReason === 'call-placed' ? 'Asha stepped away so you can take your phone call.'
+        : quietReason === 'recording' ? 'Paused so you can listen to the recording.'
+        : 'Want a real phone call? Use the demo form below.';
+      quietReason = '';
+    });
     render('connecting');
     call.start().catch(function () { if (state !== 'active') render('ended'); });
+  });
+
+  // A real phone call was placed (demo form / Call me) or a recording started: Asha hangs up so voices don't overlap.
+  let quietReason = '';
+  window.addEventListener('admivoice:quiet', function (e) {
+    if (!call || !(state === 'connecting' || state === 'ringing' || state === 'active')) return;
+    quietReason = (e.detail && e.detail.reason) || '';
+    call.stop();
   });
 
   muteBtn.addEventListener('click', function () {
