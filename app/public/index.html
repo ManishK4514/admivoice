@@ -580,6 +580,11 @@
                       <span id="sound-toggle-label">Listen</span>
                     </button>
 
+                    <button id="real-call-btn" type="button" title="Play a real recorded AdmiVoice call" class="hidden inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold border bg-[#0F172A] hover:bg-[#7C3AED] border-[#0F172A] text-white transition cursor-pointer whitespace-nowrap">
+                      <span id="real-call-icon" class="leading-none">▶</span>
+                      <span id="real-call-label">Real call</span>
+                    </button>
+
                     <button id="play-pause-btn" type="button" aria-label="Play or pause call" class="w-7 h-7 rounded-full bg-[#F3F1EB] hover:bg-[#E7E4DA] border border-slate-900/10 text-[#0F172A] flex items-center justify-center transition cursor-pointer shrink-0">
                       <svg id="icon-pause" class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
                       <svg id="icon-play" class="w-2.5 h-2.5 hidden ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
@@ -2637,6 +2642,35 @@
     }
 
     /* Interactive 8-Stage Horizontal Admission Pipeline */
+
+    /* Real recorded call for the hero card (EN/HI showcase recordings chosen by the admin) */
+    function initRealCallPlayer() {
+      const btn = document.getElementById('real-call-btn');
+      if (!btn) return;
+      let available = [], audio = null;
+      const setUi = function (playing) {
+        document.getElementById('real-call-icon').textContent = playing ? '❚❚' : '▶';
+        document.getElementById('real-call-label').textContent = playing ? 'Stop' : 'Real call';
+      };
+      fetch('/api/showcase').then(function (r) { return r.ok ? r.json() : { available: [] }; }).then(function (d) {
+        available = d.available || [];
+        if (available.length) btn.classList.remove('hidden');
+      }).catch(function () {});
+      btn.addEventListener('click', function () {
+        if (audio && !audio.paused) { audio.pause(); setUi(false); return; }
+        const cur = LANG_SCENARIOS[APP.langIdx] || {};
+        const lang = available.indexOf(cur.key) >= 0 ? cur.key : 'en';
+        if (available.indexOf(lang) < 0) return;
+        if (cur.key && cur.key !== lang) showToast('Real recordings are in English and Hindi. Playing the English call.');
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+        if (audio) audio.pause();
+        audio = new Audio('/api/showcase?lang=' + lang);
+        audio.addEventListener('ended', function () { setUi(false); });
+        audio.addEventListener('error', function () { setUi(false); showToast('Could not load the recording.'); });
+        audio.play().then(function () { setUi(true); }).catch(function () { setUi(false); });
+      });
+    }
+
     function loadLivePipeline() {
       fetch('/api/pipeline').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
         if (!d) return;
@@ -2757,6 +2791,7 @@
         renderPipeline();
         loadLivePipeline();
         setInterval(loadLivePipeline, 30000);
+        initRealCallPlayer();
         renderRoleSwitcher();
         initVoiceCanvas();
         syncFloatingScrollNav();

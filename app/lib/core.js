@@ -341,3 +341,22 @@ export async function handleCampaign(req, res) {
   console.log(`[campaign] ${created.batch_id}: ${contacts.length} contacts, ${language}, facts=${college.source}, starts ${when}`);
   return json(res, 200, { batch_id: created.batch_id, contacts: contacts.length, rejected, scheduled_at: when, college: college.name, facts: college.source });
 }
+
+// Homepage "Real call" player: serves only recordings an admin chose via SHOWCASE_CALLS="en:<execution_id>,hi:<execution_id>".
+function showcaseMap() {
+  const out = {};
+  for (const part of String(process.env.SHOWCASE_CALLS || "").split(",")) {
+    const [lang, id] = part.split(":").map((x) => (x || "").trim());
+    if (Object.hasOwn(LANGUAGES, lang) && isUuid(id)) out[lang] = id;
+  }
+  return out;
+}
+export async function handleShowcase(req, res) {
+  if (!ensureConfig(res)) return;
+  const map = showcaseMap();
+  const lang = queryParam(req, "lang");
+  if (!lang) return json(res, 200, { available: Object.keys(map) });
+  if (!map[lang]) return json(res, 404, { error: "No showcase recording for this language yet." });
+  req.query = { ...(req.query || {}), id: map[lang] };
+  return handleRecording(req, res);
+}
