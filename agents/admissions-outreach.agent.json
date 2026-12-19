@@ -39,7 +39,7 @@
             "sampling_rate": 8000,
             "endpointing": 300,
             "keywords": "Meridian,B.Tech,BCA,MBA,CSE,ECE,ISE,JEE,KCET,EAPCET,LPA,WhatsApp",
-            "delay": "low"
+            "delay": "medium"
           },
           "synthesizer": {
             "provider": "sarvam",
@@ -107,11 +107,12 @@
           "check_if_user_online": true,
           "trigger_user_online_message_after": 12,
           "voicemail": true,
-          "number_of_words_for_interruption": 1,
+          "number_of_words_for_interruption": 2,
           "hangup_after_LLMCall": true,
           "call_cancellation_prompt": "SEE agents/prompts/admissions-outreach.hangup.md",
-          "incremental_delay": 400,
-          "interruption_backoff_period": 100
+          "incremental_delay": 650,
+          "interruption_backoff_period": 100,
+          "noise_cancellation_level": 85
         }
       }
     ]
