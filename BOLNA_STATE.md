@@ -37,8 +37,15 @@ and/or `agents/prompts/*.md`, then run:
 - `.env` holds BOLNA_API_KEY + BOLNA_AGENT_ID (+ optional ADMIN_TOKEN), chmod 600, gitignored.
 - Stateless: leads/dashboard come from Bolna's `/v2/agent/{id}/executions`, so it deploys to Vercel as-is (root dir `app`).
 
+## Deployment
+- GitHub (private): https://github.com/ManishK4514/admivoice (branch `main`, pushes auto-deploy)
+- Vercel project `admivoice` (scope manishk4514s-projects), root directory `app`, Node 22.x
+- Live: https://admivoice-olive.vercel.app  ·  dashboard: /dashboard (sign in with ADMIN_TOKEN from app/.env)
+- Vercel env (production, secret): BOLNA_API_KEY, BOLNA_AGENT_ID, ADMIN_TOKEN
+
 ## Change log (cont.)
 - 2026-12-19: Test call 2 (90f0e45e…, 144 s): hearing fixed — ASR end→user end 100–325 ms (was 23 s), LLM TTFT ~0.4 s.
   Prompt fixes pushed: no course re-confirmation, one question per turn, accept short yes/okay, <25 words/turn,
   short recap, link promise reworded ("admissions team will send it on WhatsApp shortly").
 - 2026-12-19: Built app/ (website + live demo form + dashboard), zero dependencies.
+- 2026-12-19: Deployed to Vercel (stateless, Bolna executions as lead store); dashboard sign-in with header-only key.
