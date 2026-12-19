@@ -51,3 +51,4 @@ and/or `agents/prompts/*.md`, then run:
 - 2026-12-19: Deployed to Vercel (stateless, Bolna executions as lead store); dashboard sign-in with header-only key.
 - 2026-12-19: Call abec6509 (tharun) felt laggy and ignored short interruptions. Fix: incremental_delay 900→400, synth buffer 250→100, Sarvam delay medium→low, endpointing 300, words_for_interruption 2→1.
 - 2026-12-19: Hindi call d0ada8aa: agent cut caller off mid-number ("60… 7%" → 60.7) and stopped at background noise. Fix: Sarvam delay back to medium, incremental_delay 650, words_for_interruption back to 2, noise_cancellation_level 85; prompt: repeat numbers back, WhatsApp/tour in separate turns.
+- 2026-12-19: Dynamic college. Agent variables now {{student_name}}, {{course}}, {{college_name}}, {{college_facts}} (always pass all four). app/lib/college.js fetches live facts from the college website (Meridian = built-in demo facts). Hero Sync Site is real (/api/sync).
