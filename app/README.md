@@ -15,7 +15,7 @@ Zero npm dependencies (Node 18+). `server.js` mirrors the Vercel routing, so loc
 ## Deploy (Vercel)
 - Project root directory: `app` (no build step; static files in `public/`, functions in `api/`).
 - Environment variables: `BOLNA_API_KEY`, `BOLNA_AGENT_ID`, `ADMIN_TOKEN` (protects the dashboard data:
-  open `/dashboard?token=<ADMIN_TOKEN>`).
+  open `/dashboard` and enter it in the sign-in box).
 
 ## How it fits together
 | Piece | File |

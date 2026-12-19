@@ -220,7 +220,7 @@ export async function handleRecording(req, res) {
 export async function handleLeads(req, res) {
   if (!ensureConfig(res)) return;
   const { adminToken } = cfg();
-  if (adminToken && queryParam(req, "token") !== adminToken && req.headers["x-admin-token"] !== adminToken)
+  if (adminToken && req.headers["x-admin-token"] !== adminToken) // header only: keeps the key out of URLs and logs
     return json(res, 401, { error: "Unauthorized" });
   const r = await bolna(`/v2/agent/${cfg().agentId}/executions?page_size=50&page_number=1`);
   if (!r.ok) return json(res, 502, { error: "Could not load leads from Bolna." });

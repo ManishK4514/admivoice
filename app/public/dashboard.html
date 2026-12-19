@@ -26,7 +26,17 @@
     </div>
   </header>
 
-  <main class="max-w-[1200px] mx-auto px-5 py-8 space-y-8">
+  <div id="signin" class="hidden max-w-[380px] mx-auto mt-24 bg-white rounded-2xl border border-slate-900/[0.07] p-6 shadow-sm">
+    <h1 class="font-display text-[22px] font-bold">Admissions dashboard</h1>
+    <p class="text-[13px] text-[#64748B] mt-1">Enter the dashboard access key to view leads.</p>
+    <form id="signin-form" class="mt-4 space-y-3">
+      <input id="signin-key" type="password" autocomplete="current-password" required placeholder="Access key" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] rounded-xl px-3.5 py-2.5 text-[13.5px] focus:outline-none" />
+      <p id="signin-error" class="hidden text-[12.5px] text-[#B91C1C]">That key didn't work.</p>
+      <button class="w-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[13.5px] font-semibold py-2.5 rounded-full">Open dashboard</button>
+    </form>
+  </div>
+
+  <main id="app" class="max-w-[1200px] mx-auto px-5 py-8 space-y-8">
     <section>
       <h1 class="font-display text-[28px] font-bold tracking-[-0.02em]">Applicant pipeline</h1>
       <p class="text-[13.5px] text-[#64748B] mt-1">Every form submission triggers an AI call. Stages and scores are extracted from the conversation automatically.</p>
@@ -68,8 +78,8 @@
 (function () {
   const STAGES = ["New_Enquiry", "Contacted", "Interested", "Application_Started", "Unclear"];
   const DONE = new Set(["completed", "failed", "error", "no-answer", "busy", "canceled", "cancelled", "stopped", "balance-low"]);
-  const token = new URLSearchParams(location.search).get("token");
-  const q = token ? `?token=${encodeURIComponent(token)}` : "";
+  const KEY = "admivoice_admin_token";
+  const authHeaders = () => { const t = localStorage.getItem(KEY); return t ? { "x-admin-token": t } : {}; };
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pretty = (v) => (v == null || v === "" ? "—" : String(v).replace(/_/g, " "));
   const ago = (iso) => { const s = (Date.now() - new Date(iso)) / 1000; return s < 60 ? "just now" : s < 3600 ? Math.floor(s / 60) + "m ago" : s < 86400 ? Math.floor(s / 3600) + "h ago" : new Date(iso).toLocaleDateString(); };
@@ -88,8 +98,17 @@
 
   let leads = [];
   async function load() {
-    const r = await fetch(`/api/leads${q}`);
-    if (r.status === 401) { document.querySelector("main").innerHTML = '<p class="text-center text-[#B91C1C] py-20">Unauthorized. Open /dashboard?token=…</p>'; return; }
+    const r = await fetch("/api/leads", { headers: authHeaders() });
+    if (r.status === 401) {
+      const hadKey = Boolean(localStorage.getItem(KEY));
+      localStorage.removeItem(KEY);
+      document.getElementById("app").classList.add("hidden");
+      document.getElementById("signin").classList.remove("hidden");
+      document.getElementById("signin-error").classList.toggle("hidden", !hadKey);
+      throw new Error("unauthorized");
+    }
+    document.getElementById("signin").classList.add("hidden");
+    document.getElementById("app").classList.remove("hidden");
     leads = (await r.json()).leads || [];
     render();
   }
@@ -154,6 +173,13 @@
   }
   function closeDrawer() { document.getElementById("drawer").classList.add("hidden"); }
   document.getElementById("drawer-bg").onclick = closeDrawer;
+
+  document.getElementById("signin-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    localStorage.setItem(KEY, document.getElementById("signin-key").value.trim());
+    document.getElementById("signin-key").value = "";
+    tick();
+  });
 
   async function tick() { try { await load(); } catch (e) { console.warn(e); } }
   tick();
