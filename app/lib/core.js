@@ -3,6 +3,7 @@
 import { Readable } from "node:stream";
 
 const COURSES = ["B.Tech CSE", "B.Tech AI and Data Science", "B.Tech ECE", "B.Tech ISE", "BCA", "MBA", "MBA Finance"];
+const DEFAULT_COURSE = "B.Tech AI and Data Science";
 const LANGUAGES = { en: "English", hi: "Hindi" };
 const TERMINAL = new Set(["completed", "failed", "error", "no-answer", "busy", "canceled", "cancelled", "stopped", "balance-low"]);
 const CALL_START_HOUR = 9, CALL_END_HOUR = 20; // IST — must match the agent's calling_guardrails
@@ -134,12 +135,11 @@ export async function handleDemoCall(req, res) {
 
   const name = clean(b.name, 80);
   const phone = normalizeIndianPhone(b.phone);
-  const course = COURSES.includes(b.course) ? b.course : null;
+  const course = COURSES.includes(b.course) ? b.course : DEFAULT_COURSE; // optional: falls back to the default
   const language = Object.hasOwn(LANGUAGES, b.language) ? b.language : "en";
 
   if (!name) return json(res, 400, { error: "Please enter your name." });
   if (!phone) return json(res, 400, { error: "Please enter a valid Indian mobile number (10 digits, starting 6–9)." });
-  if (!course) return json(res, 400, { error: "Please choose a course for the demo call." });
 
   const h = istHour();
   if (h < CALL_START_HOUR || h >= CALL_END_HOUR)

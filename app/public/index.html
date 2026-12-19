@@ -975,12 +975,12 @@
           <form id="book-demo-form" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label for="demo-college" class="block text-xs font-medium text-[#334155] mb-1.5">College / institution name *</label>
-                <input id="demo-college" required type="text" placeholder="Meridian Institute of Technology" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none transition" />
+                <label for="demo-college" class="block text-xs font-medium text-[#334155] mb-1.5">College / institution name</label>
+                <input id="demo-college" type="text" placeholder="Meridian Institute of Technology" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none transition" />
               </div>
               <div>
                 <label for="demo-name" class="block text-xs font-medium text-[#334155] mb-1.5">Your name *</label>
-                <input id="demo-name" required type="text" placeholder="Dr. Rajesh Kumar" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none transition" />
+                <input id="demo-name" required type="text" autocomplete="name" placeholder="Dr. Rajesh Kumar" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none transition" />
               </div>
             </div>
 
@@ -995,15 +995,15 @@
                 </select>
               </div>
               <div>
-                <label for="demo-email" class="block text-xs font-medium text-[#334155] mb-1.5">Work email *</label>
-                <input id="demo-email" required type="email" placeholder="admissions@yourcollege.ac.in" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none transition" />
+                <label for="demo-email" class="block text-xs font-medium text-[#334155] mb-1.5">Work email</label>
+                <input id="demo-email" type="email" autocomplete="email" placeholder="admissions@yourcollege.ac.in" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none transition" />
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label for="demo-phone" class="block text-xs font-medium text-[#334155] mb-1.5">Phone *</label>
-                <input id="demo-phone" required type="tel" placeholder="+91 98765 43210" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none transition" />
+                <input id="demo-phone" required type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none transition" />
               </div>
               <div>
                 <label for="demo-city" class="block text-xs font-medium text-[#334155] mb-1.5">City</label>
@@ -1039,8 +1039,8 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label for="demo-course" class="block text-xs font-medium text-[#334155] mb-1.5">Course for your live demo call *</label>
-                <select id="demo-course" required class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] text-[#0F172A] focus:outline-none transition">
+                <label for="demo-course" class="block text-xs font-medium text-[#334155] mb-1.5">Course for your live demo call</label>
+                <select id="demo-course" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] text-[#0F172A] focus:outline-none transition">
                   <option>B.Tech CSE</option>
                   <option selected>B.Tech AI and Data Science</option>
                   <option>B.Tech ECE</option>
@@ -1051,7 +1051,7 @@
                 </select>
               </div>
               <div>
-                <label for="demo-language" class="block text-xs font-medium text-[#334155] mb-1.5">Call language *</label>
+                <label for="demo-language" class="block text-xs font-medium text-[#334155] mb-1.5">Call language</label>
                 <select id="demo-language" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] text-[#0F172A] focus:outline-none transition">
                   <option value="en" selected>English</option>
                   <option value="hi">हिन्दी (Hindi)</option>
