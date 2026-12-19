@@ -1,0 +1,77 @@
+{
+  "agent_config": {
+    "agent_name": "AdmiVoice - Admissions Outreach",
+    "agent_welcome_message": "Hello {{student_name}}, this is Asha, an AI admissions assistant from Meridian Institute, calling about your {{course}} enquiry. Is this a good time to talk for two minutes?",
+    "calling_guardrails": { "call_start_hour": 9, "call_end_hour": 20 },
+    "tasks": [
+      {
+        "task_type": "conversation",
+        "toolchain": { "execution": "sequential", "pipelines": [["transcriber", "llm", "synthesizer"]] },
+        "tools_config": {
+          "llm_agent": {
+            "agent_type": "simple_llm_agent",
+            "agent_flow_type": "streaming",
+            "llm_config": { "provider": "openai", "model": "gpt-4.1-mini", "max_tokens": 150, "temperature": 0.2 }
+          },
+          "transcriber": {
+            "provider": "sarvam",
+            "model": "saaras:v4",
+            "language": "en",
+            "stream": true,
+            "encoding": "linear16",
+            "sampling_rate": 8000,
+            "endpointing": 500,
+            "keywords": "Meridian,B.Tech,BCA,MBA,CSE,ECE,ISE,JEE,KCET,EAPCET,LPA,WhatsApp"
+          },
+          "synthesizer": {
+            "provider": "sarvam",
+            "provider_config": { "voice": "Ritu (Edtech)", "voice_id": "ritu_en_edtech", "model": "bulbul:v4-flash", "language": "en" },
+            "stream": true,
+            "buffer_size": 250,
+            "audio_format": "wav"
+          },
+          "input": { "provider": "plivo", "format": "wav" },
+          "output": { "provider": "plivo", "format": "wav" },
+          "multilingual_config": {
+            "enabled": true,
+            "active_language": "en",
+            "language_switch_trigger": "requested_or_auto_detected",
+            "languages": {
+              "en": {
+                "synthesizer": {
+                  "provider": "sarvam",
+                  "provider_config": { "voice": "Ritu (Edtech)", "voice_id": "ritu_en_edtech", "model": "bulbul:v4-flash", "language": "en" }
+                },
+                "agent_name": "Asha",
+                "handoff_message": "Sure, let's continue in English.",
+                "system_prompt": "SEE agents/prompts/admissions-outreach.en.md"
+              },
+              "hi": {
+                "transcriber": { "language": "hi" },
+                "synthesizer": {
+                  "provider": "sarvam",
+                  "provider_config": { "voice": "Ritu (Edtech)", "voice_id": "ritu_hi_edtech", "model": "bulbul:v4-flash", "language": "hi" }
+                },
+                "agent_name": "आशा",
+                "handoff_message": "ठीक है, मैं हिंदी में बात करती हूँ।",
+                "welcome_message": "नमस्ते {{student_name}} जी, मैं आशा बोल रही हूँ, Meridian Institute की AI admissions assistant। आपने {{course}} के बारे में enquiry की थी। क्या अभी दो मिनट बात कर सकते हैं?",
+                "system_prompt": "SEE agents/prompts/admissions-outreach.hi.md"
+              }
+            }
+          }
+        },
+        "task_config": {
+          "call_terminate": 300,
+          "hangup_after_silence": 15,
+          "check_if_user_online": true,
+          "trigger_user_online_message_after": 12,
+          "voicemail": true,
+          "number_of_words_for_interruption": 2,
+          "hangup_after_LLMCall": true,
+          "call_cancellation_prompt": "SEE agents/prompts/admissions-outreach.hangup.md"
+        }
+      }
+    ]
+  },
+  "agent_prompts": { "task_1": { "system_prompt": "SEE agents/prompts/admissions-outreach.en.md" } }
+}

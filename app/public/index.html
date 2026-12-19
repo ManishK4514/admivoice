@@ -1,0 +1,2926 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admivoice — AI Voice Platform for Indian College Admissions</title>
+  <meta name="description" content="Automate student calling, WhatsApp application links, and fee reminders in English, Hindi, and regional languages with Admivoice." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            warmCanvas: '#FAF9F6',
+            alabaster: '#F3F1EB',
+            ivorySurface: '#F7F6F2',
+            navy: '#0F172A',
+            slateNavy: '#334155',
+            slateMuted: '#475569',
+            violetBrand: '#7C3AED',
+            violetDeep: '#6D28D9',
+            tealBrand: '#0D9488',
+            tealBright: '#14B8A6',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: #FAF9F6;
+      color: #0F172A;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F3F1EB; }
+    ::-webkit-scrollbar-thumb { background: rgba(124, 58, 237, 0.28); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(124, 58, 237, 0.45); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Editorial Display Gradients (Deep Navy -> Violet) */
+    .h1-line-1 {
+      background: linear-gradient(90deg, #0F172A 0%, #1E293B 60%, #334155 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .h1-line-2 {
+      background: linear-gradient(90deg, #0F172A 0%, #4C1D95 50%, #7C3AED 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .h2-editorial {
+      background: linear-gradient(90deg, #0F172A 0%, #1E293B 55%, #6D28D9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Warm Editorial White Cards */
+    .editorial-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Soft Warm Ambient Hero Backdrop */
+    .hero-ambient-bg {
+      background-color: #FAF9F6;
+      background-image:
+        radial-gradient(ellipse 52% 46% at 12% 10%, rgba(124, 58, 237, 0.055) 0%, transparent 70%),
+        radial-gradient(ellipse 48% 44% at 88% 18%, rgba(20, 184, 166, 0.055) 0%, transparent 70%),
+        radial-gradient(ellipse 56% 45% at 52% 94%, rgba(139, 92, 246, 0.04) 0%, transparent 72%);
+    }
+
+    /* Light Grid Inside Hero Constellation Stage */
+    .constellation-grid-light {
+      background-image:
+        linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+      background-size: 38px 38px;
+      mask-image: radial-gradient(ellipse 88% 84% at 50% 50%, black 40%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 88% 84% at 50% 50%, black 40%, transparent 100%);
+    }
+
+    /* Glowing Teal SVG Bezier Arcs */
+    .teal-arc {
+      filter: drop-shadow(0 0 4px rgba(13, 148, 136, 0.35));
+    }
+
+    /* Tilted Constellation Nodes */
+    .node-tile {
+      transform: rotate(var(--idle-rot, 0deg));
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+    }
+    .node-btn:hover .node-tile {
+      transform: translateY(-3px) scale(1.04) rotate(0deg);
+    }
+    .node-btn.is-active .node-tile {
+      transform: translateY(-4px) scale(1.06) rotate(0deg);
+      box-shadow: 0 0 0 2px #0D9488, 0 12px 24px -8px rgba(13, 148, 136, 0.32), 0 8px 16px -6px rgba(15, 23, 42, 0.12);
+    }
+    .node-btn.is-active.node-navy .node-tile {
+      border-style: solid;
+      border-color: #8B5CF6;
+      box-shadow: 0 0 0 2px #7C3AED, 0 14px 28px -8px rgba(124, 58, 237, 0.38), 0 10px 20px -8px rgba(15, 23, 42, 0.25);
+    }
+
+    /* Vibrant Lavender-Violet Tilted Promo Card */
+    .promo-violet-card {
+      background:
+        linear-gradient(125deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.03) 34%, transparent 35%, rgba(255, 255, 255, 0.09) 55%, transparent 57%),
+        linear-gradient(155deg, #9B8AFB 0%, #7C3AED 100%);
+    }
+
+    /* Reactive Light-Mode Border & Subtle Top Tint for Live AI Voice Call Card */
+    .live-call-card {
+      background: #FFFFFF;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+    }
+    .live-call-card[data-state="ai"] {
+      border-color: rgba(124, 58, 237, 0.55);
+      background: linear-gradient(180deg, rgba(243, 240, 255, 0.72) 0%, #FFFFFF 32%);
+      box-shadow: 0 14px 36px -12px rgba(124, 58, 237, 0.2), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+    }
+    .live-call-card[data-state="student"] {
+      border-color: rgba(13, 148, 136, 0.6);
+      background: linear-gradient(180deg, rgba(240, 253, 250, 0.88) 0%, #FFFFFF 32%);
+      box-shadow: 0 14px 36px -12px rgba(13, 148, 136, 0.22), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+    }
+    .live-call-card[data-state="action"] {
+      border-color: rgba(16, 185, 129, 0.65);
+      background: linear-gradient(180deg, rgba(236, 253, 245, 0.9) 0%, #FFFFFF 32%);
+      box-shadow: 0 14px 36px -12px rgba(16, 185, 129, 0.22), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+    }
+    .live-call-card[data-state="barge"] {
+      border-color: rgba(217, 119, 6, 0.65);
+      background: linear-gradient(180deg, rgba(255, 251, 235, 0.92) 0%, #FFFFFF 32%);
+      box-shadow: 0 14px 36px -12px rgba(217, 119, 6, 0.22), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+    }
+    .live-call-card[data-state="paused"] {
+      border-color: rgba(15, 23, 42, 0.12);
+      background: #FFFFFF;
+      box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Final CTA Card */
+    .final-cta-card {
+      background:
+        radial-gradient(circle at 14% 20%, rgba(255, 255, 255, 0.2) 0%, transparent 46%),
+        radial-gradient(circle at 86% 82%, rgba(20, 184, 166, 0.24) 0%, transparent 48%),
+        linear-gradient(135deg, #6D28D9 0%, #7C3AED 50%, #9B8AFB 100%);
+    }
+
+    /* Floating dark pill logo glow */
+    .floating-logo-glow {
+      filter: drop-shadow(0 0 10px rgba(161, 0, 255, 0.55));
+    }
+
+    /* Custom Range Slider for ROI Estimator */
+    input[type="range"].roi-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.1);
+      outline: none;
+    }
+    input[type="range"].roi-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 3px solid #7C3AED;
+      box-shadow: 0 2px 10px rgba(124, 58, 237, 0.38);
+      cursor: pointer;
+    }
+    input[type="range"].roi-slider::-moz-range-thumb {
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 3px solid #7C3AED;
+      box-shadow: 0 2px 10px rgba(124, 58, 237, 0.38);
+      cursor: pointer;
+    }
+
+    /* Smooth Single-Open FAQ Accordion */
+    .faq-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s ease;
+    }
+    .faq-item.open .faq-body {
+      grid-template-rows: 1fr;
+    }
+    .faq-item.open .faq-plus {
+      transform: rotate(45deg);
+      color: #0D9488;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-fade { animation: fadeSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  </style>
+</head>
+<body class="bg-[#FAF9F6] text-[#0F172A] selection:bg-[#EDE9FE] selection:text-[#4C1D95]">
+
+  <!-- =========================================================
+       RESTORED FLOATING DARK PILL STICKY NAVBAR (SHOWS > 360px SCROLL)
+       ========================================================= -->
+  <nav id="floating-scroll-nav" aria-label="Floating Scroll Navigation"
+       class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-max max-w-[calc(100vw-20px)] bg-[#1B1A24]/95 backdrop-blur-xl border border-white/10 rounded-full shadow-[0_14px_38px_rgba(15,23,42,0.28)] px-4 sm:px-5 py-2 flex items-center justify-between gap-4 sm:gap-6 md:gap-8 opacity-0 -translate-y-4 pointer-events-none transition-all duration-300">
+    <!-- Left: Slanted Admivoice SVG Logo (26px, dark surface + glow) + White Wordmark -->
+    <a href="#top" class="flex items-center gap-2.5 shrink-0 focus:outline-none">
+      <span class="floating-logo-glow inline-flex items-center" data-brand-logo data-size="26" data-surface="dark"></span>
+      <span class="font-display text-[15px] font-bold tracking-tight text-white">Admivoice</span>
+    </a>
+
+    <!-- Center: Pipe-Separated Links (Desktop) -->
+    <div class="hidden md:flex items-center gap-4 text-[13.5px] font-medium text-slate-200">
+      <a href="#workflows" class="hover:text-white transition">Workflows</a>
+      <span class="text-white/25 select-none">|</span>
+      <a href="#product" class="hover:text-white transition">Product</a>
+      <span class="text-white/25 select-none">|</span>
+      <a href="#webconnect" class="hover:text-white transition">WebConnect</a>
+      <span class="text-white/25 select-none">|</span>
+      <a href="#faq" class="hover:text-white transition">FAQ</a>
+    </div>
+
+    <!-- Right: Glowing Emerald Dot Live Demo + Solid White Book a Demo Pill -->
+    <div class="flex items-center gap-3 sm:gap-3.5 shrink-0">
+      <button type="button" onclick="activateLiveVoiceFromNav()" class="inline-flex items-center gap-1.5 text-[12.5px] sm:text-[13px] font-medium text-white hover:text-emerald-300 transition cursor-pointer whitespace-nowrap">
+        <span class="w-2 h-2 rounded-full bg-[#10B981] shadow-[0_0_8px_#10B981] animate-pulse shrink-0"></span>
+        <span>Live demo</span>
+      </button>
+      <a href="#demo" class="bg-white hover:bg-slate-100 text-[#121118] font-medium text-[12.5px] sm:text-[13px] px-4 sm:px-5 py-2 rounded-full transition whitespace-nowrap shadow-sm">
+        Book a demo
+      </a>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       STATIC TOP HEADER (NOT STICKY — NEVER COLLIDES WITH FLOATING PILL)
+       ========================================================= -->
+  <header class="relative z-30 bg-[#FAF9F6] border-b border-slate-900/[0.06]">
+    <div class="max-w-[1380px] mx-auto px-5 sm:px-6 lg:px-10 h-16 lg:h-[74px] flex items-center justify-between gap-4">
+      <!-- Left: Admivoice Logo (30px) + Wordmark + Pipe-Separated Links -->
+      <div class="flex items-center gap-6 xl:gap-8">
+        <a href="#top" class="flex items-center gap-2.5 focus:outline-none">
+          <span class="inline-flex items-center" data-brand-logo data-size="30" data-surface="light"></span>
+          <span class="font-display text-[18px] font-bold tracking-tight text-[#0F172A]">Admivoice</span>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-5 text-[13.5px] font-medium text-[#334155]">
+          <a href="#workflows" class="hover:text-[#7C3AED] transition">Workflows</a>
+          <span class="text-slate-900/15 select-none">|</span>
+          <a href="#product" class="hover:text-[#7C3AED] transition">Product</a>
+          <span class="text-slate-900/15 select-none">|</span>
+          <a href="#webconnect" class="hover:text-[#7C3AED] transition">WebConnect</a>
+          <span class="text-slate-900/15 select-none">|</span>
+          <a href="#faq" class="hover:text-[#7C3AED] transition">FAQ</a>
+        </nav>
+      </div>
+
+      <!-- Right Desktop CTAs -->
+      <div class="hidden lg:flex items-center gap-5">
+        <button type="button" onclick="activateLiveVoiceFromNav()" class="inline-flex items-center gap-2 text-[13.5px] font-medium text-[#334155] hover:text-[#7C3AED] transition cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-[#14B8A6] animate-pulse"></span>
+          <span>Live demo</span>
+        </button>
+        <a href="#demo" class="bg-[#0F172A] hover:bg-[#1E293B] text-white text-[13.5px] font-medium px-5 py-2.5 rounded-full transition shadow-sm">
+          Book a demo
+        </a>
+      </div>
+
+      <!-- Right Mobile Controls -->
+      <div class="flex lg:hidden items-center gap-2">
+        <a href="#demo" class="bg-[#0F172A] text-white text-[12px] font-medium px-3.5 py-2 rounded-full">
+          Book a demo
+        </a>
+        <button type="button" onclick="openMobileDrawer()" aria-label="Open navigation menu" class="w-9 h-9 rounded-full bg-white border border-slate-900/10 flex items-center justify-center text-[#0F172A] shadow-sm cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MOBILE NAVIGATION DRAWER
+       ========================================================= -->
+  <div id="mobile-drawer" class="fixed inset-0 z-50 hidden bg-[#FAF9F6] p-6 flex-col justify-between text-[#0F172A]">
+    <div>
+      <div class="flex items-center justify-between pb-5 border-b border-slate-900/10">
+        <a href="#top" onclick="closeMobileDrawer()" class="flex items-center gap-2.5">
+          <span data-brand-logo data-size="26" data-surface="light"></span>
+          <span class="font-display text-[17px] font-bold text-[#0F172A]">Admivoice</span>
+        </a>
+        <button type="button" onclick="closeMobileDrawer()" aria-label="Close navigation menu" class="w-9 h-9 rounded-full bg-white border border-slate-900/10 text-[#0F172A] flex items-center justify-center shadow-sm cursor-pointer">✕</button>
+      </div>
+      <nav class="mt-6 flex flex-col gap-1 text-[16px] font-medium text-[#334155]">
+        <a href="#workflows" onclick="closeMobileDrawer()" class="py-3.5 border-b border-slate-900/[0.07] hover:text-[#7C3AED]">Workflows</a>
+        <a href="#product" onclick="closeMobileDrawer()" class="py-3.5 border-b border-slate-900/[0.07] hover:text-[#7C3AED]">Product</a>
+        <a href="#webconnect" onclick="closeMobileDrawer()" class="py-3.5 border-b border-slate-900/[0.07] hover:text-[#7C3AED]">WebConnect</a>
+        <a href="#faq" onclick="closeMobileDrawer()" class="py-3.5 border-b border-slate-900/[0.07] hover:text-[#7C3AED]">FAQ</a>
+        <button type="button" onclick="closeMobileDrawer(); openInternshipsModal();" class="py-3.5 text-left text-[#475569] hover:text-[#7C3AED] cursor-pointer">Internships</button>
+      </nav>
+    </div>
+    <div class="space-y-3">
+      <button type="button" onclick="closeMobileDrawer(); activateLiveVoiceFromNav();" class="w-full bg-white border border-slate-900/15 text-[#0F172A] text-[14px] font-medium py-3.5 rounded-full cursor-pointer shadow-sm">
+        🔊 Hear Live AI Voice
+      </button>
+      <a href="#demo" onclick="closeMobileDrawer()" class="block w-full text-center bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[14px] font-medium py-3.5 rounded-full shadow-lg shadow-violet-600/20">
+        Book a demo
+      </a>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SPLIT HERO (50 / 50 BALANCED DESKTOP GRID, CLEAN MOBILE STACK)
+       ========================================================= -->
+  <section id="top" class="hero-ambient-bg relative border-b border-slate-900/[0.06]">
+    <div class="max-w-[1380px] mx-auto px-5 sm:px-6 lg:px-10 py-8 sm:py-10 lg:py-12">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-10 items-stretch">
+
+        <!-- HERO LEFT COLUMN (6 COLS — 50%) -->
+        <div class="lg:col-span-6 flex flex-col justify-between py-1">
+          <div>
+            <!-- Eyebrow Pill -->
+            <div class="inline-flex items-center gap-2 bg-[#F3F0FF] border border-[#DDD6FE] rounded-full px-3.5 py-1.5 text-xs font-medium text-[#4C1D95]">
+              <svg class="w-3.5 h-3.5 text-[#0D9488] shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
+              </svg>
+              <span>Built for Indian College Admissions</span>
+            </div>
+
+            <!-- 2-Line Display H1 + Inline Circular Logo Pill -->
+            <h1 class="mt-5 font-display font-bold tracking-[-0.03em] leading-[1.08] text-[40px] sm:text-[52px] lg:text-[56px] xl:text-[62px]">
+              <span class="block h1-line-1">Automate Admissions</span>
+              <span class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-2.5">
+                <span class="h1-line-2">With AI Voice</span>
+                <span class="bg-white border border-slate-900/10 shadow-sm rounded-full p-1 pr-3.5 inline-flex items-center gap-2 align-middle">
+                  <span class="w-7 h-7 rounded-full bg-[#F3F0FF] border border-[#DDD6FE] flex items-center justify-center shrink-0">
+                    <span data-brand-logo data-size="15" data-surface="light"></span>
+                  </span>
+                  <span class="font-sans text-xs font-medium tracking-normal text-[#334155] whitespace-nowrap">AI Admissions OS</span>
+                </span>
+              </span>
+            </h1>
+
+            <!-- Intro Copy -->
+            <div class="mt-6">
+              <p class="font-display text-[17px] font-semibold text-[#0F172A]">Welcome to Admivoice:</p>
+              <p class="mt-2 text-[15.5px] text-[#334155] max-w-[490px] leading-relaxed">
+                Automate student calling, WhatsApp application links, and fee reminders in English, Hindi, and regional languages—without overloading your admissions counsellors.
+              </p>
+            </div>
+
+            <!-- Pill CTAs -->
+            <div class="mt-7 flex flex-wrap items-center gap-3.5">
+              <a href="#demo" class="bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[14.5px] font-medium px-8 py-3.5 rounded-full transition shadow-lg shadow-violet-600/20">
+                Start free trial
+              </a>
+              <a href="#demo" class="bg-white hover:bg-[#F3F1EB] border border-[#0F172A]/25 hover:border-[#0F172A] text-[#0F172A] text-[14.5px] font-medium px-8 py-3.5 rounded-full transition shadow-sm">
+                Book a demo
+              </a>
+            </div>
+
+            <!-- Synced 6-Language Pill Selector Strip -->
+            <div class="mt-7">
+              <div class="font-mono text-[10.5px] uppercase tracking-wider text-[#475569] mb-2">Live Regional Voice Languages</div>
+              <div id="hero-lang-pills" class="flex flex-wrap gap-1.5" role="group" aria-label="Select call language"></div>
+            </div>
+          </div>
+
+          <!-- Bottom-Aligned Proof Strip -->
+          <div class="mt-10 lg:mt-auto pt-6 border-t border-slate-900/[0.08] flex items-center gap-3.5">
+            <div class="flex items-center shrink-0">
+              <div class="w-9 h-9 rounded-full border-2 border-[#FAF9F6] bg-[#EDE9FE] text-[#5B21B6] flex items-center justify-center text-[11px] font-semibold shadow-sm">AK</div>
+              <div class="w-9 h-9 rounded-full border-2 border-[#FAF9F6] -ml-2.5 bg-[#CCFBF1] text-[#0F766E] flex items-center justify-center text-[11px] font-semibold shadow-sm">PR</div>
+              <div class="w-9 h-9 rounded-full border-2 border-[#FAF9F6] -ml-2.5 bg-[#0F172A] text-white flex items-center justify-center text-[11px] font-semibold shadow-sm">SN</div>
+            </div>
+            <div>
+              <div class="flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 text-[#0D9488]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <svg class="w-3.5 h-3.5 text-[#0D9488]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <svg class="w-3.5 h-3.5 text-[#0D9488]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <svg class="w-3.5 h-3.5 text-[#0D9488]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <svg class="w-3.5 h-3.5 text-[#0D9488]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <span class="ml-1.5 text-[13.5px] font-semibold text-[#0F172A]">3× Reach</span>
+              </div>
+              <p class="text-[12.5px] text-[#475569] mt-0.5">60% fewer fee defaults · 40% less manual calling</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- HERO RIGHT COLUMN (6 COLS — 50%) -->
+        <div class="lg:col-span-6 flex flex-col gap-4">
+
+          <!-- TOP: INTERACTIVE 4-NODE ADMISSIONS CONSTELLATION (NO CLIPPING) -->
+          <div class="rounded-[22px] bg-white border border-slate-200/80 shadow-sm p-4 flex flex-col gap-3.5">
+
+            <!-- Visual Stage: overflow-visible + py-5 ensures tilted Automate tile & badge NEVER clip -->
+            <div class="relative h-[235px] sm:h-[250px] w-full py-5 rounded-[16px] bg-[#F7F6F2] border border-slate-900/[0.06] overflow-visible select-none">
+              <div class="constellation-grid-light pointer-events-none absolute inset-0 rounded-[16px]"></div>
+
+              <!-- Glowing Teal SVG Bezier Arcs + Animated Data Packets -->
+              <svg class="absolute inset-0 w-full h-full pointer-events-none overflow-visible" viewBox="0 0 600 250" preserveAspectRatio="none">
+                <defs>
+                  <filter id="pkt-teal" x="-100%" y="-100%" width="300%" height="300%">
+                    <feGaussianBlur stdDeviation="2.4" result="b" />
+                    <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+                  </filter>
+                  <filter id="pkt-violet" x="-100%" y="-100%" width="300%" height="300%">
+                    <feGaussianBlur stdDeviation="2.4" result="b" />
+                    <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+                  </filter>
+                  <filter id="pkt-emerald" x="-100%" y="-100%" width="300%" height="300%">
+                    <feGaussianBlur stdDeviation="2.4" result="b" />
+                    <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+                  </filter>
+                </defs>
+                <!-- Upper Arc: Connect (80,118) -> Automate (348,74) -> Enroll (522,118) -->
+                <path id="arc-ca" class="teal-arc" d="M 80 118 Q 204 48 348 74" fill="none" stroke="#14B8A6" stroke-width="2" stroke-opacity="0.88" stroke-linecap="round" />
+                <path id="arc-ae" class="teal-arc" d="M 348 74 Q 446 78 522 118" fill="none" stroke="#14B8A6" stroke-width="2" stroke-opacity="0.88" stroke-linecap="round" />
+                <!-- Lower Arc: Connect (80,118) -> Track (262,182) -> Enroll (522,118) -->
+                <path id="arc-ct" class="teal-arc" d="M 80 118 Q 170 142 262 182" fill="none" stroke="#0D9488" stroke-width="2" stroke-opacity="0.75" stroke-linecap="round" />
+                <path id="arc-te" class="teal-arc" d="M 262 182 Q 396 138 522 118" fill="none" stroke="#0D9488" stroke-width="2" stroke-opacity="0.75" stroke-linecap="round" />
+                <g id="svg-packets-layer"></g>
+              </svg>
+
+              <!-- Node 1: Connect (left-mid, -6deg, white card with teal online dot) -->
+              <button type="button" data-node="connect" class="node-btn is-active absolute z-10 cursor-pointer focus:outline-none"
+                      style="left: 13.5%; top: 47%; transform: translate(-50%, -50%);">
+                <div class="node-tile relative w-[66px] h-[66px] sm:w-[76px] sm:h-[76px] rounded-[15px] bg-white border border-slate-900/10 text-[#0F172A] shadow-md flex flex-col items-center justify-center gap-1" style="--idle-rot: -6deg;">
+                  <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#14B8A6]"></span>
+                  <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#0F172A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                  </svg>
+                  <span class="text-[10.5px] sm:text-[11px] font-semibold leading-none">Connect</span>
+                </div>
+              </button>
+
+              <!-- Node 2: Automate (top-center-right, +10deg, deep navy #1E1B2E dashed border, safe bounds) -->
+              <button type="button" data-node="automate" class="node-btn node-navy absolute z-10 cursor-pointer focus:outline-none"
+                      style="left: 58%; top: 30%; transform: translate(-50%, -50%);">
+                <div class="node-tile relative w-[68px] h-[68px] sm:w-[76px] sm:h-[76px] rounded-[15px] bg-[#1E1B2E] border border-dashed border-[#A78BFA]/75 text-white shadow-lg flex flex-col items-center justify-center gap-1" style="--idle-rot: 10deg;">
+                  <span id="badge-automate-count" class="absolute -top-2 -right-2 font-mono text-[9.5px] font-semibold bg-[#7C3AED] text-white border-2 border-[#F7F6F2] px-1.5 py-0.5 rounded-full leading-none shadow-sm">38</span>
+                  <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                  </svg>
+                  <span class="text-[10.5px] sm:text-[11px] font-semibold leading-none">Automate</span>
+                </div>
+              </button>
+
+              <!-- Node 3: Track (bottom-center, -4deg, white card with dark badge 14) -->
+              <button type="button" data-node="track" class="node-btn absolute z-10 cursor-pointer focus:outline-none"
+                      style="left: 43.5%; top: 73%; transform: translate(-50%, -50%);">
+                <div class="node-tile relative w-[66px] h-[66px] sm:w-[76px] sm:h-[76px] rounded-[15px] bg-white border border-slate-900/10 text-[#0F172A] shadow-md flex flex-col items-center justify-center gap-1" style="--idle-rot: -4deg;">
+                  <span id="badge-track-count" class="absolute -top-2 -right-2 font-mono text-[9.5px] font-semibold bg-[#0F172A] text-white border-2 border-[#F7F6F2] px-1.5 py-0.5 rounded-full leading-none shadow-sm">14</span>
+                  <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#0F172A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span class="text-[10.5px] sm:text-[11px] font-semibold leading-none">Track</span>
+                </div>
+              </button>
+
+              <!-- Node 4: Enroll (right-mid, +6deg, white card with emerald/teal badge 142) -->
+              <button type="button" data-node="enroll" class="node-btn absolute z-10 cursor-pointer focus:outline-none"
+                      style="left: 86.5%; top: 47%; transform: translate(-50%, -50%);">
+                <div class="node-tile relative w-[66px] h-[66px] sm:w-[76px] sm:h-[76px] rounded-[15px] bg-white border border-slate-900/10 text-[#0F172A] shadow-md flex flex-col items-center justify-center gap-1" style="--idle-rot: 6deg;">
+                  <span id="badge-enroll-count" class="absolute -top-2 -right-2 font-mono text-[9.5px] font-semibold bg-[#0D9488] text-white border-2 border-[#F7F6F2] px-1.5 py-0.5 rounded-full leading-none shadow-sm">142</span>
+                  <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#0F172A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                    <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                  </svg>
+                  <span class="text-[10.5px] sm:text-[11px] font-semibold leading-none">Enroll</span>
+                </div>
+              </button>
+            </div>
+
+            <!-- Docked Interactive Command Panel -->
+            <div class="rounded-[16px] bg-[#F7F6F2] border border-slate-900/[0.07] p-3.5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="tablist" aria-label="Admissions OS steps">
+                  <button type="button" data-cmd-tab="connect" class="cmd-tab-btn text-[11.5px] font-medium px-3 py-1 rounded-full transition cursor-pointer whitespace-nowrap">1. Connect</button>
+                  <button type="button" data-cmd-tab="automate" class="cmd-tab-btn text-[11.5px] font-medium px-3 py-1 rounded-full transition cursor-pointer whitespace-nowrap">2. Automate</button>
+                  <button type="button" data-cmd-tab="track" class="cmd-tab-btn text-[11.5px] font-medium px-3 py-1 rounded-full transition cursor-pointer whitespace-nowrap">3. Track</button>
+                  <button type="button" data-cmd-tab="enroll" class="cmd-tab-btn text-[11.5px] font-medium px-3 py-1 rounded-full transition cursor-pointer whitespace-nowrap">4. Enroll</button>
+                </div>
+
+                <!-- Live OS Toggle -->
+                <button id="live-os-toggle" type="button" role="switch" aria-checked="true" class="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium px-3 py-1 rounded-full border bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] transition cursor-pointer shrink-0">
+                  <span id="live-os-dot" class="w-1.5 h-1.5 rounded-full bg-[#14B8A6] animate-pulse"></span>
+                  <span id="live-os-label">Live OS</span>
+                </button>
+              </div>
+
+              <div id="constellation-command-body" class="min-h-[82px]"></div>
+            </div>
+          </div>
+
+          <!-- BOTTOM PAIR: TILTED LAVENDER-VIOLET PROMO CARD + LIVE 6-LANGUAGE VOICE CALL CARD -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-stretch">
+
+            <!-- Bottom-Left (5 cols): Tilted Vibrant Lavender-Violet Promo Card -->
+            <div class="sm:col-span-5 rotate-0 sm:-rotate-[3deg] hover:rotate-0 transition-transform duration-300 promo-violet-card rounded-[20px] p-5 flex flex-col justify-between text-white shadow-xl shadow-violet-600/20 border border-white/20">
+              <div>
+                <h2 class="font-display text-[19px] font-bold uppercase tracking-[0.01em] leading-[1.18] text-white">
+                  LIVE CAMPUS<br />DEMO READY
+                </h2>
+                <p class="mt-2.5 text-[12.5px] leading-relaxed text-white/90">
+                  Hear Admivoice answer real courses, cut-offs &amp; fees live on your campus website.
+                </p>
+                <div class="mt-4 inline-flex items-center gap-2 bg-white/15 border border-white/25 rounded-full px-3 py-1 font-mono text-[11px] text-white backdrop-blur-sm">
+                  <span class="w-2 h-2 rounded-full bg-[#5EEAD4]"></span>
+                  <span data-campus-domain>meridian.ac.in</span>
+                </div>
+              </div>
+
+              <div class="mt-6 space-y-2.5">
+                <a href="#demo" class="block w-full bg-white hover:bg-[#FAF9F6] text-[#0F172A] text-[13px] font-semibold text-center py-2.5 rounded-full transition shadow-md">
+                  Book an intro
+                </a>
+                <button type="button" onclick="activateLiveVoiceFromNav()" class="w-full text-center text-[12px] font-medium text-white/95 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5">
+                  <span>🔊</span>
+                  <span>Hear live voice →</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Bottom-Right (7 cols): Interactive 6-Language Live AI Voice Call Card -->
+            <div id="live-call-section" class="sm:col-span-7 scroll-mt-24">
+              <div id="live-call-card" data-state="ai" class="live-call-card h-full rounded-[20px] p-4 border-2 shadow-md flex flex-col justify-between gap-2.5">
+
+                <!-- Header -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-900/[0.07]">
+                  <div class="flex items-center gap-2">
+                    <span data-brand-logo data-size="18" data-surface="light"></span>
+                    <span class="font-display text-[13.5px] font-bold text-[#0F172A]">Admivoice</span>
+                  </div>
+
+                  <div class="flex items-center gap-1.5">
+                    <span class="inline-flex items-center gap-1.5 bg-[#F0FDFA] border border-[#99F6E4] rounded-full px-2.5 py-0.5 leading-normal whitespace-nowrap">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#0D9488] animate-pulse shrink-0"></span>
+                      <span class="font-mono text-[10px] font-semibold text-[#0F766E]">LIVE CALL</span>
+                      <span id="call-timer" class="font-mono text-[10px] font-semibold text-[#0F172A] tabular-nums">0:00</span>
+                    </span>
+
+                    <button id="sound-toggle-btn" type="button" class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-medium border bg-[#F3F0FF] hover:bg-[#EDE9FE] border-[#DDD6FE] text-[#6D28D9] transition cursor-pointer whitespace-nowrap">
+                      <span id="sound-toggle-icon" class="leading-none">🔇</span>
+                      <span id="sound-toggle-label">Listen</span>
+                    </button>
+
+                    <button id="play-pause-btn" type="button" aria-label="Play or pause call" class="w-7 h-7 rounded-full bg-[#F3F1EB] hover:bg-[#E7E4DA] border border-slate-900/10 text-[#0F172A] flex items-center justify-center transition cursor-pointer shrink-0">
+                      <svg id="icon-pause" class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+                      <svg id="icon-play" class="w-2.5 h-2.5 hidden ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 6-Language Pill Switcher -->
+                <div id="call-lang-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+
+                <!-- 60fps Fluid Oscilloscope Canvas Pod (Dark bg-slate-950 so glowing violet/teal waveforms pop crisply) -->
+                <div id="voice-canvas-wrap" class="relative h-[56px] w-full rounded-xl bg-slate-950 border border-slate-800/80 overflow-hidden shadow-inner">
+                  <canvas id="voice-canvas" class="block w-full h-full"></canvas>
+                  <div id="speaker-overlay-badge" class="pointer-events-none absolute top-1.5 left-2 inline-flex items-center gap-1.5 bg-slate-900/90 backdrop-blur-sm border border-white/15 rounded-full px-2.5 py-0.5 font-mono text-[9px] font-semibold tracking-wider text-purple-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#A100FF]"></span>
+                    <span>AI SPEAKING</span>
+                  </div>
+                  <div id="barge-flash-pill" class="hidden pointer-events-none absolute top-1.5 right-2 inline-flex items-center gap-1 bg-amber-500/20 border border-amber-400/50 text-amber-300 rounded-full px-2.5 py-0.5 font-mono text-[9px] font-semibold">
+                    ⚡ BARGE-IN · 180ms
+                  </div>
+                </div>
+
+                <!-- Live Caption Box -->
+                <div class="rounded-xl bg-[#FAF9F6] border border-slate-900/[0.07] p-2.5 min-h-[76px] flex flex-col justify-center">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span id="call-persona-label" class="font-mono text-[10.5px] font-medium text-[#475569] truncate">Ananya · B.Tech CSE</span>
+                    <span id="wa-sent-pill" class="hidden inline-flex items-center gap-1 font-mono text-[9.5px] font-semibold text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4] px-2 py-0.5 rounded-full shrink-0">
+                      ✓ WhatsApp link sent
+                    </span>
+                  </div>
+                  <p id="caption-main" class="text-[12.5px] leading-[1.42] font-medium text-[#0F172A]"></p>
+                  <p id="caption-sub" class="hidden mt-1 text-[11px] leading-[1.35] text-[#475569]"></p>
+                </div>
+
+                <!-- Interactive Barge-in Interrupt Chips -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-mono text-[10.5px] text-[#475569] mr-0.5">Interrupt:</span>
+                  <button type="button" data-interrupt="hostel" class="interrupt-chip text-[11px] font-medium text-[#334155] bg-[#F3F1EB] hover:bg-[#EDE9FE] hover:text-[#6D28D9] hover:border-[#DDD6FE] border border-slate-900/[0.08] px-2.5 py-1 rounded-full transition cursor-pointer">Hostel fees?</button>
+                  <button type="button" data-interrupt="placements" class="interrupt-chip text-[11px] font-medium text-[#334155] bg-[#F3F1EB] hover:bg-[#EDE9FE] hover:text-[#6D28D9] hover:border-[#DDD6FE] border border-slate-900/[0.08] px-2.5 py-1 rounded-full transition cursor-pointer">Placements?</button>
+                  <button type="button" data-interrupt="visit" class="interrupt-chip text-[11px] font-medium text-[#334155] bg-[#F3F1EB] hover:bg-[#EDE9FE] hover:text-[#6D28D9] hover:border-[#DDD6FE] border border-slate-900/[0.08] px-2.5 py-1 rounded-full transition cursor-pointer">Campus visit</button>
+                </div>
+
+                <!-- Footer Telemetry Strip -->
+                <div class="pt-2 border-t border-slate-900/[0.07] flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 font-mono text-[10.5px] text-[#0F766E] truncate">
+                    <svg class="w-3.5 h-3.5 text-[#0D9488] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                      <polyline points="9 12 11 14 15 10"></polyline>
+                    </svg>
+                    <span data-campus-domain>meridian.ac.in</span>
+                    <span class="text-[#475569]">· verified</span>
+                  </span>
+                  <span id="sentiment-pill" class="font-mono text-[10.5px] font-medium text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4] px-2.5 py-0.5 rounded-full shrink-0">
+                    Positive
+                  </span>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       1. IMPACT METRICS STRIP (3-COLUMN WHITE BENTO ON ALABASTER)
+       ========================================================= -->
+  <section class="bg-[#F3F1EB] border-b border-slate-900/[0.06]">
+    <div class="max-w-[1380px] mx-auto px-5 sm:px-6 lg:px-10 py-10 lg:py-12">
+      <div class="editorial-card rounded-[24px] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-900/[0.08]">
+        <div class="p-6 lg:px-9 lg:py-8">
+          <div class="font-mono text-[38px] lg:text-[44px] font-semibold text-[#7C3AED] leading-none">3×</div>
+          <p class="mt-2.5 text-[14.5px] font-medium text-[#334155]">Higher student reach vs. email and SMS</p>
+        </div>
+        <div class="p-6 lg:px-9 lg:py-8">
+          <div class="font-mono text-[38px] lg:text-[44px] font-semibold text-[#0F172A] leading-none">60%</div>
+          <p class="mt-2.5 text-[14.5px] font-medium text-[#334155]">Drop in late fee defaults</p>
+        </div>
+        <div class="p-6 lg:px-9 lg:py-8">
+          <div class="font-mono text-[38px] lg:text-[44px] font-semibold text-[#0D9488] leading-none">40%</div>
+          <p class="mt-2.5 text-[14.5px] font-medium text-[#334155]">Less manual calling for counsellors</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       2. WORKFLOWS (#workflows)
+       ========================================================= -->
+  <section id="workflows" class="bg-[#FAF9F6] scroll-mt-24 border-b border-slate-900/[0.06]">
+    <div class="max-w-[1380px] mx-auto px-5 sm:px-6 lg:px-10 py-16 lg:py-24">
+      <div class="max-w-[650px]">
+        <span class="inline-flex items-center gap-2 bg-[#F3F0FF] border border-[#DDD6FE] rounded-full px-3.5 py-1 text-xs font-medium text-[#6D28D9]">
+          <span class="text-[#0D9488]">⚡</span> What Admivoice automates
+        </span>
+        <h2 class="mt-4 font-display text-[32px] lg:text-[44px] font-bold leading-[1.12] tracking-[-0.025em] h2-editorial">
+          Built for high-volume admissions cycles
+        </h2>
+        <p class="mt-3 text-[15px] text-[#334155] leading-relaxed">
+          Reach every applicant on time, cut drop-offs, and keep seats filled across campuses and universities.
+        </p>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <article class="editorial-card rounded-[24px] p-7 hover:-translate-y-1 transition-transform">
+          <span class="inline-block font-mono text-xs font-semibold text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4] px-3 py-1 rounded-full">01</span>
+          <h3 class="mt-5 font-display text-[21px] font-semibold text-[#0F172A]">Admissions Outreach</h3>
+          <p class="mt-2.5 text-[14.5px] leading-relaxed text-[#334155]">
+            Call shortlisted students automatically to verify eligibility, answer course and fee questions, and book campus visits—no telecaller queue needed.
+          </p>
+        </article>
+
+        <article class="editorial-card rounded-[24px] p-7 hover:-translate-y-1 transition-transform">
+          <span class="inline-block font-mono text-xs font-semibold text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4] px-3 py-1 rounded-full">02</span>
+          <h3 class="mt-5 font-display text-[21px] font-semibold text-[#0F172A]">Fee Reminder Campaigns</h3>
+          <p class="mt-2.5 text-[14.5px] leading-relaxed text-[#334155]">
+            Send timely, polite voice reminders ahead of fee deadlines with verified WhatsApp links. Escalate overdue cases automatically and log every commitment.
+          </p>
+        </article>
+
+        <article class="editorial-card rounded-[24px] p-7 hover:-translate-y-1 transition-transform">
+          <span class="inline-block font-mono text-xs font-semibold text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4] px-3 py-1 rounded-full">03</span>
+          <h3 class="mt-5 font-display text-[21px] font-semibold text-[#0F172A]">Alumni Engagement</h3>
+          <p class="mt-2.5 text-[14.5px] leading-relaxed text-[#334155]">
+            Run personalised voice outreach at scale for placement drives, mentorship invites, and annual campus meets without adding manual call loads.
+          </p>
+        </article>
+      </div>
+
+      <div class="mt-7 flex flex-wrap gap-2.5">
+        <span class="bg-white border border-slate-900/[0.08] text-[12.5px] font-medium text-[#334155] px-4 py-1.5 rounded-full">English, Hindi &amp; regional languages</span>
+        <span class="bg-white border border-slate-900/[0.08] text-[12.5px] font-medium text-[#334155] px-4 py-1.5 rounded-full">CRM-ready outcome sync</span>
+        <span class="bg-white border border-slate-900/[0.08] text-[12.5px] font-medium text-[#334155] px-4 py-1.5 rounded-full">DPDP-aligned data handling</span>
+        <span class="bg-white border border-slate-900/[0.08] text-[12.5px] font-medium text-[#334155] px-4 py-1.5 rounded-full">Colleges, universities &amp; ed-tech</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       3. THE PLATFORM (#product — 3 TABS + 2x2 FEATURE BENTO GRID)
+       ========================================================= -->
+  <section id="product" class="bg-[#F3F1EB] scroll-mt-24 border-b border-slate-900/[0.06]">
+    <div class="max-w-[1380px] mx-auto px-5 sm:px-6 lg:px-10 py-16 lg:py-24">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div class="max-w-[620px]">
+          <span class="inline-flex items-center bg-[#F3F0FF] border border-[#DDD6FE] rounded-full px-3.5 py-1 text-xs font-medium text-[#6D28D9]">The platform</span>
+          <h2 class="mt-4 font-display text-[32px] lg:text-[44px] font-bold leading-[1.12] tracking-[-0.025em] h2-editorial">
+            Not a generic CRM. An operating system for admissions.
+          </h2>
+          <p class="mt-3 text-[15px] text-[#334155]">
+            Three connected workspaces that take applicants from first call to final enrolment.
+          </p>
+        </div>
+
+        <div class="inline-flex bg-white border border-slate-900/10 rounded-full p-1 gap-1 self-start lg:self-auto shadow-sm" role="tablist">
+          <button type="button" data-platform-tab="voice" class="platform-tab-btn text-xs font-medium px-4 sm:px-5 py-2 rounded-full transition cursor-pointer">AI Voice</button>
+          <button type="button" data-platform-tab="admissions" class="platform-tab-btn text-xs font-medium px-4 sm:px-5 py-2 rounded-full transition cursor-pointer">Admissions</button>
+          <button type="button" data-platform-tab="webconnect" class="platform-tab-btn text-xs font-medium px-4 sm:px-5 py-2 rounded-full transition cursor-pointer">WebConnect</button>
+        </div>
+      </div>
+
+      <div class="mt-8 editorial-card rounded-[26px] p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div id="platform-left" class="lg:col-span-5"></div>
+        <div id="platform-right" class="lg:col-span-7"></div>
+      </div>
+
+      <!-- 2x2 Feature Bento Grid -->
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div class="editorial-card rounded-[22px] p-6 sm:p-7">
+          <h3 class="font-display text-[18px] font-semibold text-[#0F172A]">Analytics &amp; reports</h3>
+          <p class="mt-2 text-[14px] text-[#334155] leading-relaxed">Track conversion rates, course demand, and counsellor output. Export anytime to CSV or PDF.</p>
+        </div>
+        <div class="editorial-card rounded-[22px] p-6 sm:p-7">
+          <h3 class="font-display text-[18px] font-semibold text-[#0F172A]">Unified contacts</h3>
+          <p class="mt-2 text-[14px] text-[#334155] leading-relaxed">Manage students, parents, and applicants with course tags, segments, and full call history.</p>
+        </div>
+        <div class="editorial-card rounded-[22px] p-6 sm:p-7">
+          <h3 class="font-display text-[18px] font-semibold text-[#0F172A]">Multilingual calls</h3>
+          <p class="mt-2 text-[14px] text-[#334155] leading-relaxed">Set campaign-level languages across English, Hindi, Telugu, Tamil, Kannada, Marathi, and more.</p>
+        </div>
+        <div class="editorial-card rounded-[22px] p-6 sm:p-7">
+          <h3 class="font-display text-[18px] font-semibold text-[#0F172A]">Secure by design</h3>
+          <p class="mt-2 text-[14px] text-[#334155] leading-relaxed">Role-based access, strict institution data isolation, and complete DPDP-aligned audit trails.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       4. WEBCONNECT SHOWCASE (#webconnect — LIGHT MINI-BROWSER + 3-MODE WIDGET)
+       ========================================================= -->
+  <section id="webconnect" class="bg-[#FAF9F6] scroll-mt-24 border-b border-slate-900/[0.06]">
+    <div class="max-w-[1380px] mx-auto px-5 sm:px-6 lg:px-10 py-16 lg:py-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <!-- Left Copy -->
+        <div class="lg:col-span-5">
+          <span class="inline-flex items-center bg-[#F0FDFA] border border-[#99F6E4] rounded-full px-3.5 py-1 text-xs font-mono font-medium text-[#0F766E]">WebConnect</span>
+          <h2 class="mt-4 font-display text-[32px] lg:text-[42px] font-bold leading-[1.14] tracking-[-0.025em] h2-editorial">
+            Connect your college website once. Answer every visitor live.
+          </h2>
+          <p class="mt-3 text-[15px] text-[#334155] leading-relaxed">
+            Sync your official site so voice, chat, and AI callbacks give verified answers on courses, cut-offs, fees, and deadlines—24/7.
+          </p>
+
+          <ul class="mt-6 space-y-4 text-[14px] text-[#334155]">
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1.5 w-2 h-2 rounded-full bg-[#0D9488] shrink-0"></span>
+              <span><strong class="text-[#0F172A] font-semibold">Verified campus knowledge</strong> — Pulls courses, departments, fee structures, and deadlines directly from <span data-campus-domain class="font-mono text-[#0F766E] font-medium">meridian.ac.in</span>.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1.5 w-2 h-2 rounded-full bg-[#0D9488] shrink-0"></span>
+              <span><strong class="text-[#0F172A] font-semibold">Live sync &amp; alerts</strong> — Updates automatically when your website changes, with instant alerts if pages go out of sync.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1.5 w-2 h-2 rounded-full bg-[#0D9488] shrink-0"></span>
+              <span><strong class="text-[#0F172A] font-semibold">Zero-code setup</strong> — Share your college URL in the demo form below and our team connects it for you.</span>
+            </li>
+          </ul>
+
+          <div class="mt-7">
+            <a href="#demo" class="inline-block bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[14px] font-medium px-8 py-3.5 rounded-full transition shadow-lg shadow-violet-600/20">
+              Explore WebConnect
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Light Mini-Browser Mockup -->
+        <div class="lg:col-span-7">
+          <div class="editorial-card rounded-[26px] overflow-hidden">
+            <!-- Browser Bar -->
+            <div class="bg-[#F3F1EB] border-b border-slate-900/[0.08] px-4 py-3 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-900/15"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-900/15"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-900/15"></span>
+              </div>
+              <div class="flex-1 max-w-[360px] bg-white border border-slate-900/[0.08] rounded-full px-3.5 py-1 text-center font-mono text-[11px] text-[#334155] truncate">
+                https://<span data-campus-domain>meridian.ac.in</span>/admissions
+              </div>
+              <span class="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4] px-2.5 py-0.5 rounded-full shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#14B8A6]"></span> SYNCED
+              </span>
+            </div>
+
+            <!-- Light Mock Campus Page + Floating 3-Mode Widget -->
+            <div class="relative p-5 sm:p-7 min-h-[415px] bg-gradient-to-br from-[#FAF9F6] via-[#FFFFFF] to-[#F3F0FF]/55">
+              <div class="max-w-[265px] space-y-2.5">
+                <span class="inline-block font-mono text-[10px] uppercase tracking-wider font-semibold text-[#6D28D9] bg-[#F3F0FF] border border-[#DDD6FE] px-2.5 py-0.5 rounded-full">Official Admissions Portal</span>
+                <h3 class="font-display text-[21px] font-semibold text-[#0F172A] leading-snug"><span data-campus-domain>meridian.ac.in</span> · 2026 Intake</h3>
+                <p class="text-[12.5px] text-[#475569] leading-relaxed">B.Tech CSE, AI &amp; DS, ECE, and MBA applications are open. Merit scholarships up to 50% available.</p>
+                <div class="pt-2 flex gap-2">
+                  <span class="h-7 w-24 rounded-full bg-[#F3F1EB] border border-slate-900/[0.06]"></span>
+                  <span class="h-7 w-20 rounded-full bg-[#F3F0FF] border border-[#DDD6FE]"></span>
+                </div>
+              </div>
+
+              <!-- Floating Interactive Widget -->
+              <div class="mt-6 lg:mt-0 lg:absolute lg:bottom-5 lg:right-5 w-full lg:w-[330px] bg-white border border-slate-900/10 rounded-[22px] p-4 shadow-[0_20px_50px_-14px_rgba(15,23,42,0.18)]">
+                <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-900/[0.07]">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#14B8A6] animate-pulse"></span>
+                    <span class="text-[12.5px] font-semibold text-[#0F172A]">Admissions Assistant</span>
+                  </div>
+                  <div class="inline-flex bg-[#F3F1EB] border border-slate-900/[0.06] rounded-full p-0.5 text-[10.5px]">
+                    <button type="button" data-wc-mode="talk" class="wc-mode-btn px-2 py-0.5 rounded-full transition cursor-pointer">Talk Now</button>
+                    <button type="button" data-wc-mode="chat" class="wc-mode-btn px-2 py-0.5 rounded-full transition cursor-pointer">Chat with us</button>
+                    <button type="button" data-wc-mode="callback" class="wc-mode-btn px-2 py-0.5 rounded-full transition cursor-pointer">Call me later</button>
+                  </div>
+                </div>
+
+                <div id="wc-widget-body" class="mt-3 min-h-[188px]"></div>
+
+                <div class="mt-3 pt-2.5 border-t border-slate-900/[0.07] flex items-center justify-center gap-1.5 text-[10.5px] text-[#475569]">
+                  <span data-brand-logo data-size="14" data-surface="light"></span>
+                  <span>Powered by Admivoice</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       5. HOW IT WORKS + CLICKABLE 8-STAGE ADMISSION PIPELINE
+       ========================================================= -->
+  <section class="bg-[#F3F1EB] border-b border-slate-900/[0.06]">
+    <div class="max-w-[1380px] mx-auto px-5 sm:px-6 lg:px-10 py-16 lg:py-24">
+      <div class="max-w-[640px]">
+        <span class="inline-flex items-center bg-[#F3F0FF] border border-[#DDD6FE] rounded-full px-3.5 py-1 text-xs font-medium text-[#6D28D9]">How it works</span>
+        <h2 class="mt-4 font-display text-[32px] lg:text-[44px] font-bold leading-[1.12] tracking-[-0.025em] h2-editorial">
+          From website sync to confirmed seats in four steps
+        </h2>
+      </div>
+
+      <div class="relative mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="hidden lg:block pointer-events-none absolute top-11 left-12 right-12 h-[2px] bg-gradient-to-r from-[#14B8A6]/45 via-[#7C3AED]/45 to-[#14B8A6]/45"></div>
+
+        <div class="editorial-card rounded-[22px] p-6 relative z-10">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#0F172A] text-white font-mono text-xs font-semibold">01</span>
+          <h3 class="mt-4 font-display text-[19px] font-semibold text-[#0F172A]">Connect</h3>
+          <p class="mt-2 text-[14px] text-[#334155] leading-relaxed">Link your college website so the AI learns your courses, fees, eligibility, and deadlines.</p>
+        </div>
+        <div class="editorial-card rounded-[22px] p-6 relative z-10">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#7C3AED] text-white font-mono text-xs font-semibold">02</span>
+          <h3 class="mt-4 font-display text-[19px] font-semibold text-[#0F172A]">Automate</h3>
+          <p class="mt-2 text-[14px] text-[#334155] leading-relaxed">Launch approved outbound voice campaigns or let the AI handle inbound enquiries 24/7.</p>
+        </div>
+        <div class="editorial-card rounded-[22px] p-6 relative z-10">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#0F172A] text-white font-mono text-xs font-semibold">03</span>
+          <h3 class="mt-4 font-display text-[19px] font-semibold text-[#0F172A]">Track</h3>
+          <p class="mt-2 text-[14px] text-[#334155] leading-relaxed">Follow every applicant through one pipeline from first enquiry to fee payment.</p>
+        </div>
+        <div class="editorial-card rounded-[22px] p-6 relative z-10">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#0D9488] text-white font-mono text-xs font-semibold">04</span>
+          <h3 class="mt-4 font-display text-[19px] font-semibold text-[#0F172A]">Improve</h3>
+          <p class="mt-2 text-[14px] text-[#334155] leading-relaxed">Review transcripts, drop-off reasons, and conversion metrics to close seats faster.</p>
+        </div>
+      </div>
+
+      <!-- Interactive 8-Stage Horizontal Admission Pipeline -->
+      <div class="mt-7 editorial-card rounded-[24px] p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span class="font-mono text-xs uppercase tracking-wider font-semibold text-[#0F172A]">Interactive 8-Stage Admission Pipeline</span>
+          <span id="pipeline-stage-summary" class="font-mono text-xs text-[#0F766E] font-medium"></span>
+        </div>
+        <div id="pipeline-track" class="flex items-center gap-2 overflow-x-auto pb-2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       6. WHO IT'S FOR (INTERACTIVE 4-PILL ROLE SWITCHER)
+       ========================================================= -->
+  <section class="bg-[#FAF9F6] border-b border-slate-900/[0.06]">
+    <div class="max-w-[1380px] mx-auto px-5 sm:px-6 lg:px-10 py-16 lg:py-24">
+      <div class="text-left lg:text-center max-w-[650px] lg:mx-auto">
+        <span class="inline-flex items-center bg-[#F3F0FF] border border-[#DDD6FE] rounded-full px-3.5 py-1 text-xs font-medium text-[#6D28D9]">Who it's for</span>
+        <h2 class="mt-4 font-display text-[32px] lg:text-[44px] font-bold leading-[1.12] tracking-[-0.025em] h2-editorial">
+          Built for every desk in your admissions office
+        </h2>
+      </div>
+
+      <div id="role-pill-row" class="mt-8 flex flex-wrap lg:justify-center gap-2.5" role="tablist"></div>
+      <div id="role-detail-panel" class="mt-6 max-w-[940px] mx-auto editorial-card rounded-[26px] p-6 sm:p-9"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       7. BOOK A DEMO (#demo — 40 / 60 SPLIT)
+       ========================================================= -->
+  <section id="demo" class="bg-[#F3F1EB] scroll-mt-24 border-b border-slate-900/[0.06]">
+    <div class="max-w-[1380px] mx-auto px-5 sm:px-6 lg:px-10 py-16 lg:py-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <!-- Left 40% -->
+        <div class="lg:col-span-5">
+          <span class="inline-flex items-center bg-[#F3F0FF] border border-[#DDD6FE] rounded-full px-3.5 py-1 text-xs font-medium text-[#6D28D9]">Book a demo</span>
+          <h2 class="mt-4 font-display text-[32px] lg:text-[42px] font-bold leading-[1.14] tracking-[-0.025em] h2-editorial">
+            See Admivoice on your college's real data
+          </h2>
+          <p class="mt-3 text-[15px] text-[#334155] leading-relaxed">
+            Share your institution details. We will configure a live test agent using your actual website and walk your team through it.
+          </p>
+
+          <ol class="mt-7 space-y-4 text-[14px] text-[#334155]">
+            <li class="flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full bg-[#F3F0FF] border border-[#DDD6FE] text-[#6D28D9] font-mono text-[11px] font-semibold flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <span>We sync your official course and fee pages within 24 hours.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full bg-[#F3F0FF] border border-[#DDD6FE] text-[#6D28D9] font-mono text-[11px] font-semibold flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <span>You test a live Hindi, English, or regional-language admissions call.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full bg-[#F3F0FF] border border-[#DDD6FE] text-[#6D28D9] font-mono text-[11px] font-semibold flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <span>We map your current lead sheet or CRM into the pipeline.</span>
+            </li>
+          </ol>
+
+          <div class="mt-7 flex flex-wrap gap-2">
+            <span class="font-mono text-[11px] font-medium text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4] px-3 py-1 rounded-full">DPDP Act Ready</span>
+            <span class="font-mono text-[11px] font-medium text-[#334155] bg-white border border-slate-900/10 px-3 py-1 rounded-full">Campus Isolation</span>
+            <span class="font-mono text-[11px] font-medium text-[#334155] bg-white border border-slate-900/10 px-3 py-1 rounded-full">Role-Based Access</span>
+          </div>
+        </div>
+
+        <!-- Right 60% Form Card -->
+        <div class="lg:col-span-7 editorial-card rounded-[26px] p-6 sm:p-8">
+          <form id="book-demo-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="demo-college" class="block text-xs font-medium text-[#334155] mb-1.5">College / institution name *</label>
+                <input id="demo-college" required type="text" placeholder="Meridian Institute of Technology" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none transition" />
+              </div>
+              <div>
+                <label for="demo-name" class="block text-xs font-medium text-[#334155] mb-1.5">Your name *</label>
+                <input id="demo-name" required type="text" placeholder="Dr. Rajesh Kumar" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none transition" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="demo-role" class="block text-xs font-medium text-[#334155] mb-1.5">Your role</label>
+                <select id="demo-role" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] text-[#0F172A] focus:outline-none transition">
+                  <option>Admissions Officer</option>
+                  <option>Admissions Head</option>
+                  <option>Counsellor</option>
+                  <option>College Management</option>
+                </select>
+              </div>
+              <div>
+                <label for="demo-email" class="block text-xs font-medium text-[#334155] mb-1.5">Work email *</label>
+                <input id="demo-email" required type="email" placeholder="admissions@yourcollege.ac.in" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none transition" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="demo-phone" class="block text-xs font-medium text-[#334155] mb-1.5">Phone *</label>
+                <input id="demo-phone" required type="tel" placeholder="+91 98765 43210" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none transition" />
+              </div>
+              <div>
+                <label for="demo-city" class="block text-xs font-medium text-[#334155] mb-1.5">City</label>
+                <input id="demo-city" type="text" placeholder="Bengaluru" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none transition" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="demo-website" class="block text-xs font-medium text-[#334155] mb-1.5">College website</label>
+                <input id="demo-website" type="text" value="www.meridian.ac.in" placeholder="www.yourcollege.ac.in" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] font-mono text-[#0F172A] placeholder-[#94A3B8] focus:outline-none transition" />
+              </div>
+              <div>
+                <label for="demo-volume" class="block text-xs font-medium text-[#334155] mb-1.5">Annual applicants</label>
+                <select id="demo-volume" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] text-[#0F172A] focus:outline-none transition">
+                  <option>Under 1,000</option>
+                  <option selected>1,000 – 5,000</option>
+                  <option>5,000 – 20,000</option>
+                  <option>20,000+</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="demo-interest" class="block text-xs font-medium text-[#334155] mb-1.5">Interested in</label>
+              <select id="demo-interest" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] text-[#0F172A] focus:outline-none transition">
+                <option>AI Voice + Admissions</option>
+                <option>WebConnect Only</option>
+                <option>Fee Reminders</option>
+                <option>Full Platform</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="demo-course" class="block text-xs font-medium text-[#334155] mb-1.5">Course for your live demo call *</label>
+                <select id="demo-course" required class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] text-[#0F172A] focus:outline-none transition">
+                  <option>B.Tech CSE</option>
+                  <option selected>B.Tech AI and Data Science</option>
+                  <option>B.Tech ECE</option>
+                  <option>B.Tech ISE</option>
+                  <option>BCA</option>
+                  <option>MBA</option>
+                  <option>MBA Finance</option>
+                </select>
+              </div>
+              <div>
+                <label for="demo-language" class="block text-xs font-medium text-[#334155] mb-1.5">Call language *</label>
+                <select id="demo-language" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] text-[#0F172A] focus:outline-none transition">
+                  <option value="en" selected>English</option>
+                  <option value="hi">हिन्दी (Hindi)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="demo-notes" class="block text-xs font-medium text-[#334155] mb-1.5">What would you like to automate?</label>
+              <textarea id="demo-notes" rows="2" placeholder="e.g., B.Tech enquiry follow-ups in Telugu, Kannada, and English..." class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none transition resize-none"></textarea>
+            </div>
+
+            <button type="submit" class="w-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-sm font-semibold py-3.5 rounded-full transition cursor-pointer shadow-lg shadow-violet-600/20">
+              <span id="demo-submit-label">Book a demo &amp; get a live AI call</span>
+            </button>
+            <p class="text-[11.5px] text-[#64748B] text-center leading-relaxed">Submitting places a real call to your phone in a few seconds. Asha, our AI admissions assistant, will call you as a prospective student. Calls run 9 AM–8 PM IST.</p>
+            <p id="demo-error" class="hidden text-[12.5px] text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-xl px-3.5 py-2.5"></p>
+          </form>
+
+          <!-- Live call panel (filled by /admivoice-live.js) -->
+          <div id="live-call-panel" class="hidden" aria-live="polite">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span id="lc-dot" class="relative flex h-2.5 w-2.5"><span class="absolute inline-flex h-full w-full rounded-full bg-[#7C3AED] opacity-60 animate-ping"></span><span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#7C3AED]"></span></span>
+                <span class="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#6D28D9]">Live demo call</span>
+              </div>
+              <span id="lc-timer" class="font-mono text-[12px] text-[#64748B]">0:00</span>
+            </div>
+            <h3 id="lc-title" class="mt-3 font-display text-[22px] font-bold tracking-[-0.02em] text-[#0F172A]">Placing your call…</h3>
+            <p id="lc-sub" class="mt-1 text-[13.5px] text-[#475569]">Keep your phone close.</p>
+            <ol id="lc-steps" class="mt-5 grid grid-cols-4 gap-2 text-[11px] font-medium text-[#94A3B8]">
+              <li data-step="queued" class="lc-step"><div class="h-1 rounded-full bg-slate-200 mb-1.5"></div>Placing</li>
+              <li data-step="ringing" class="lc-step"><div class="h-1 rounded-full bg-slate-200 mb-1.5"></div>Ringing</li>
+              <li data-step="in-progress" class="lc-step"><div class="h-1 rounded-full bg-slate-200 mb-1.5"></div>On call</li>
+              <li data-step="done" class="lc-step"><div class="h-1 rounded-full bg-slate-200 mb-1.5"></div>Results</li>
+            </ol>
+            <div id="lc-results" class="hidden mt-6 space-y-5"></div>
+            <div class="mt-6 flex flex-wrap gap-2.5">
+              <button id="lc-again" type="button" class="hidden bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[13px] font-semibold px-5 py-2.5 rounded-full transition cursor-pointer">Try another call</button>
+              <a href="/dashboard" target="_blank" class="bg-white border border-slate-900/15 hover:border-slate-900/40 text-[#0F172A] text-[13px] font-medium px-5 py-2.5 rounded-full transition">Open admissions dashboard ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       8. FAQ ACCORDION (#faq)
+       ========================================================= -->
+  <section id="faq" class="bg-[#FAF9F6] scroll-mt-24">
+    <div class="max-w-[920px] mx-auto px-5 sm:px-6 lg:px-10 py-16 lg:py-24">
+      <div class="text-left lg:text-center">
+        <span class="inline-flex items-center bg-[#F3F0FF] border border-[#DDD6FE] rounded-full px-3.5 py-1 text-xs font-medium text-[#6D28D9]">FAQ</span>
+        <h2 class="mt-4 font-display text-[32px] lg:text-[42px] font-bold leading-[1.14] tracking-[-0.025em] h2-editorial">
+          Straight answers to common questions
+        </h2>
+      </div>
+
+      <div class="mt-9 space-y-3">
+        <div class="faq-item open editorial-card rounded-[20px] overflow-hidden">
+          <button type="button" class="faq-trigger w-full px-5 sm:px-6 py-4 flex items-center justify-between gap-4 text-left cursor-pointer">
+            <span class="font-display text-[15.5px] font-semibold text-[#0F172A]">Does Admivoice place real phone calls?</span>
+            <span class="faq-plus text-xl font-medium text-[#7C3AED] transition-transform duration-200 leading-none">+</span>
+          </button>
+          <div class="faq-body">
+            <div class="overflow-hidden">
+              <p class="px-5 sm:px-6 pb-5 text-[14px] leading-relaxed text-[#334155]">
+                Yes. Admivoice places and receives real PSTN phone calls across India with natural-sounding voices, handling interruptions, regional accents, and automatic WhatsApp follow-ups.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item editorial-card rounded-[20px] overflow-hidden">
+          <button type="button" class="faq-trigger w-full px-5 sm:px-6 py-4 flex items-center justify-between gap-4 text-left cursor-pointer">
+            <span class="font-display text-[15.5px] font-semibold text-[#0F172A]">Where does the AI get its answers?</span>
+            <span class="faq-plus text-xl font-medium text-[#7C3AED] transition-transform duration-200 leading-none">+</span>
+          </button>
+          <div class="faq-body">
+            <div class="overflow-hidden">
+              <p class="px-5 sm:px-6 pb-5 text-[14px] leading-relaxed text-[#334155]">
+                Strictly from your verified college website and documents approved by your admissions head. If a student asks something outside approved info, the AI logs the query and schedules a counsellor callback instead of guessing.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item editorial-card rounded-[20px] overflow-hidden">
+          <button type="button" class="faq-trigger w-full px-5 sm:px-6 py-4 flex items-center justify-between gap-4 text-left cursor-pointer">
+            <span class="font-display text-[15.5px] font-semibold text-[#0F172A]">Who can see student data?</span>
+            <span class="faq-plus text-xl font-medium text-[#7C3AED] transition-transform duration-200 leading-none">+</span>
+          </button>
+          <div class="faq-body">
+            <div class="overflow-hidden">
+              <p class="px-5 sm:px-6 pb-5 text-[14px] leading-relaxed text-[#334155]">
+                Only authorised staff within your institution. Every college operates in an isolated workspace with role-based permissions, full audit logs, and DPDP-aligned data handling.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item editorial-card rounded-[20px] overflow-hidden">
+          <button type="button" class="faq-trigger w-full px-5 sm:px-6 py-4 flex items-center justify-between gap-4 text-left cursor-pointer">
+            <span class="font-display text-[15.5px] font-semibold text-[#0F172A]">What happens after I submit the demo form?</span>
+            <span class="faq-plus text-xl font-medium text-[#7C3AED] transition-transform duration-200 leading-none">+</span>
+          </button>
+          <div class="faq-body">
+            <div class="overflow-hidden">
+              <p class="px-5 sm:px-6 pb-5 text-[14px] leading-relaxed text-[#334155]">
+                Our team reviews your college website, sets up a sample voice assistant tailored to your courses, and reaches out within one business day to schedule a 20-minute walkthrough.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       9. FINAL CTA CARD + MUTED INTERNSHIPS STRIP BELOW CTA
+       ========================================================= -->
+  <section class="bg-[#FAF9F6] pb-16">
+    <div class="max-w-[1380px] mx-auto px-5 sm:px-6 lg:px-10">
+      <div class="final-cta-card rounded-[28px] p-8 sm:p-12 lg:p-14 text-center text-white shadow-2xl shadow-violet-600/20">
+        <h2 class="font-display text-[30px] lg:text-[46px] font-bold leading-[1.12] tracking-[-0.025em] max-w-[680px] mx-auto">
+          Ready to modernise your admissions outreach?
+        </h2>
+        <p class="mt-3 text-[15px] text-white/90 max-w-[520px] mx-auto">
+          Stop losing strong applicants to slow callbacks. Put Admivoice to work on your next intake.
+        </p>
+        <div class="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5">
+          <a href="#demo" class="bg-white hover:bg-[#FAF9F6] text-[#0F172A] text-sm font-semibold px-9 py-3.5 rounded-full transition shadow-lg">
+            Start free trial
+          </a>
+          <a href="#demo" class="bg-transparent border border-white/55 hover:border-white text-white text-sm font-medium px-9 py-3.5 rounded-full transition">
+            Book a demo
+          </a>
+        </div>
+      </div>
+
+      <!-- Muted Single-Line Internships Strip Directly Below CTA -->
+      <div class="mt-6 bg-white border border-slate-900/[0.08] rounded-2xl px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">
+        <p class="text-[13px] text-[#334155]">
+          Student developer or campus leader? We hire 2nd &amp; 3rd-year interns in <strong class="font-semibold text-[#0F172A]">JavaScript, Python, and Student Partner</strong> roles.
+        </p>
+        <button type="button" onclick="openInternshipsModal()" class="text-[13px] font-semibold text-[#7C3AED] hover:text-[#6D28D9] hover:underline shrink-0 text-left sm:text-right cursor-pointer">
+          View internships →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       STANDALONE ADMIVOICE FOOTER
+       ========================================================= -->
+  <footer class="bg-[#F3F1EB] text-[#0F172A] border-t border-slate-900/[0.08]">
+    <div class="max-w-[1380px] mx-auto px-5 sm:px-6 lg:px-10 py-11">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div>
+          <div class="flex items-center gap-3">
+            <span data-brand-logo data-size="28" data-surface="light"></span>
+            <span class="font-display text-[18px] font-bold text-[#0F172A]">Admivoice</span>
+          </div>
+          <p class="mt-2.5 text-[13.5px] text-[#475569]">
+            AI voice platform for college admissions, fee reminders, and student outreach.
+          </p>
+        </div>
+
+        <nav aria-label="Footer Navigation" class="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13.5px] font-medium text-[#334155]">
+          <a href="#workflows" class="hover:text-[#7C3AED] transition">Workflows</a>
+          <a href="#product" class="hover:text-[#7C3AED] transition">Product</a>
+          <a href="#webconnect" class="hover:text-[#7C3AED] transition">WebConnect</a>
+          <a href="#faq" class="hover:text-[#7C3AED] transition">FAQ</a>
+          <button type="button" onclick="openInternshipsModal()" class="hover:text-[#7C3AED] transition cursor-pointer">Internships</button>
+          <button type="button" onclick="activateLiveVoiceFromNav()" class="hover:text-[#7C3AED] transition cursor-pointer">Live demo</button>
+        </nav>
+      </div>
+
+      <div class="mt-8 pt-6 border-t border-slate-900/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[12.5px] text-[#475569]">
+        <div>© 2026 Admivoice. All rights reserved.</div>
+        <div class="flex items-center gap-5">
+          <a href="#top" class="hover:text-[#0F172A] transition">Terms</a>
+          <a href="#top" class="hover:text-[#0F172A] transition">Privacy</a>
+          <a href="#top" class="hover:text-[#0F172A] transition">Security</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       LIGHT-MODE INTERNSHIPS MODAL
+       ========================================================= -->
+  <div id="internships-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#0F172A]/45 backdrop-blur-sm p-4">
+    <div class="w-full max-w-[580px] rounded-[24px] bg-white border border-slate-900/10 p-6 text-[#0F172A] shadow-2xl">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-900/[0.08]">
+        <div class="flex items-center gap-2.5">
+          <span data-brand-logo data-size="22" data-surface="light"></span>
+          <h3 class="font-display text-[18px] font-bold">Admivoice Student Internships</h3>
+        </div>
+        <button type="button" onclick="closeInternshipsModal()" aria-label="Close modal" class="w-8 h-8 rounded-full bg-[#F3F1EB] hover:bg-[#E7E4DA] text-[#0F172A] flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <p class="mt-3 text-[13.5px] text-[#334155]">Open to 2nd &amp; 3rd-year college students across India. Build production voice AI tools and earn a verified completion certificate.</p>
+
+      <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div class="rounded-xl bg-[#FAF9F6] border border-slate-900/[0.08] p-3">
+          <div class="text-[13px] font-semibold text-[#0F172A]">JavaScript Intern</div>
+          <div class="font-mono text-[10px] font-medium text-[#0F766E] mt-0.5">2nd &amp; 3rd Year</div>
+          <p class="text-[11.5px] text-[#475569] mt-1.5">React, TypeScript &amp; WebConnect widgets.</p>
+        </div>
+        <div class="rounded-xl bg-[#FAF9F6] border border-slate-900/[0.08] p-3">
+          <div class="text-[13px] font-semibold text-[#0F172A]">Python Intern</div>
+          <div class="font-mono text-[10px] font-medium text-[#6D28D9] mt-0.5">2nd &amp; 3rd Year</div>
+          <p class="text-[11.5px] text-[#475569] mt-1.5">FastAPI, voice pipelines &amp; campus sync.</p>
+        </div>
+        <div class="rounded-xl bg-[#FAF9F6] border border-slate-900/[0.08] p-3">
+          <div class="text-[13px] font-semibold text-[#0F172A]">Student Partner</div>
+          <div class="font-mono text-[10px] font-medium text-[#0F766E] mt-0.5">2nd &amp; 3rd Year</div>
+          <p class="text-[11.5px] text-[#475569] mt-1.5">Campus workshops &amp; admissions outreach.</p>
+        </div>
+      </div>
+
+      <form id="internship-apply-form" class="mt-5 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input required type="text" placeholder="Your full name *" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-xs text-[#0F172A] placeholder-[#94A3B8] focus:outline-none" />
+          <input required type="email" placeholder="College email *" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-xs text-[#0F172A] placeholder-[#94A3B8] focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <select class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-xs text-[#0F172A] focus:outline-none">
+            <option>JavaScript Intern</option>
+            <option>Python Intern</option>
+            <option>Student Partner Intern</option>
+          </select>
+          <input required type="text" placeholder="College name &amp; year *" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-xs text-[#0F172A] placeholder-[#94A3B8] focus:outline-none" />
+        </div>
+        <button type="submit" class="w-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-semibold py-3 rounded-full transition cursor-pointer shadow-md shadow-violet-600/20">
+          Submit Internship Application
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       INLINE CONFIRMATION TOAST (NO alert() EVER)
+       ========================================================= -->
+  <div id="global-toast" class="fixed bottom-5 right-5 z-50 max-w-[380px] bg-[#1B1A24] border border-white/15 text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 opacity-0 pointer-events-none translate-y-2 transition-all duration-200">
+    <span class="w-2 h-2 rounded-full bg-[#10B981] shrink-0"></span>
+    <span id="global-toast-text">Done</span>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. EXACT ADMIVOICE SLANTED SVG BRAND LOGO HELPER (ALL 6 PLACEMENTS)
+       ========================================================================= */
+    function renderBrandLogo(size, surface) {
+      const h = Number(size) || 28;
+      const w = ((h * 124) / 96).toFixed(2);
+      const isDark = surface === 'dark';
+      const darkStroke = isDark ? ' stroke="#C084FC" stroke-opacity="0.48" stroke-width="1.6"' : '';
+      return (
+        '<svg width="' + w + '" height="' + h + '" viewBox="0 0 124 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Admivoice Logo" class="block shrink-0">' +
+          '<!-- Top-right slanted trapezoid (#320066) + crisp white < chevron -->' +
+          '<path d="M 55.7 8 L 109 8 Q 116 8 116 15 L 116 53 Q 116 60 109 60 L 75 60 Q 70.5 60 69 55.8 L 53.2 11.5 Q 52 8 55.7 8 Z" fill="#320066"' + darkStroke + ' />' +
+          '<path d="M 104 51 L 73 37 L 73 31 L 104 17 L 104 25 L 83 34 L 104 43 Z" fill="#FFFFFF" />' +
+          '<!-- Bottom-left slanted trapezoid (#A100FF) + crisp white > chevron -->' +
+          '<path d="M 15 36 L 49 36 Q 53.5 36 55 40.2 L 70.8 84.5 Q 72 88 68.3 88 L 15 88 Q 8 88 8 81 L 8 43 Q 8 36 15 36 Z" fill="#A100FF" />' +
+          '<path d="M 20 45 L 51 59 L 51 65 L 20 79 L 20 71 L 41 62 L 20 53 Z" fill="#FFFFFF" />' +
+        '</svg>'
+      );
+    }
+
+    function mountAllBrandLogos() {
+      document.querySelectorAll('[data-brand-logo]').forEach(function (el) {
+        const size = el.getAttribute('data-size') || '28';
+        const surface = el.getAttribute('data-surface') || 'light';
+        el.innerHTML = renderBrandLogo(size, surface);
+      });
+    }
+
+    /* =========================================================================
+       2. MULTILINGUAL CALL SCRIPTS & GLOBAL CROSS-SYNCED STATE
+       ========================================================================= */
+    const LANG_SCENARIOS = [
+      {
+        key: 'en',
+        pill: 'EN',
+        heroLabel: 'English',
+        full: 'English',
+        locale: 'en-IN',
+        persona: 'Ananya · B.Tech CSE',
+        pitch: 1.12,
+        turns: [
+          { speaker: 'ai', text: 'Eligibility for B.Tech CSE is 60% in Class 12th with Maths. Early applications close 30 June.', en: '', durationMs: 4600 },
+          { speaker: 'student', text: 'Can you send me the verified application link on WhatsApp?', en: '', durationMs: 3600 },
+          { speaker: 'ai', text: 'Sending the official application link to your WhatsApp right now.', en: '', waSent: true, durationMs: 4200 }
+        ],
+        interrupts: {
+          hostel: {
+            q: 'Wait—what are the annual hostel fees?',
+            qEn: '',
+            a: 'AC twin-sharing hostels are ₹1.15 lakh/year with mess, and non-AC rooms are ₹88,000. Sending the hostel guide on WhatsApp.',
+            aEn: ''
+          },
+          placements: {
+            q: 'Hold on—what is the placement rate?',
+            qEn: '',
+            a: 'Last season achieved a 94% placement rate with ₹9.4 LPA average and ₹38 LPA highest package.',
+            aEn: ''
+          },
+          visit: {
+            q: 'Can I book a campus visit this Saturday?',
+            qEn: '',
+            a: 'Done! Reserved your guided campus tour for Saturday 11 AM and sent your gate pass on WhatsApp.',
+            aEn: ''
+          }
+        }
+      },
+      {
+        key: 'hi',
+        pill: 'हिन्दी',
+        heroLabel: 'हिन्दी',
+        full: 'Hindi',
+        locale: 'hi-IN',
+        persona: 'Aarav · B.Tech AI & DS',
+        pitch: 0.92,
+        turns: [
+          { speaker: 'ai', text: 'बी.टेक के लिए 12वीं में मैथ्स के साथ 60% ज़रूरी हैं। आवेदन 30 जून तक खुले हैं।', en: '60% in Class 12th with Maths is required. Applications close 30 June.', durationMs: 5000 },
+          { speaker: 'student', text: 'क्या आप व्हाट्सएप पर फॉर्म लिंक भेज सकते हैं?', en: 'Can you send the form link on WhatsApp?', durationMs: 3800 },
+          { speaker: 'ai', text: 'बिल्कुल, अभी आपके व्हाट्सएप पर वेरिफाइड लिंक भेज दिया है।', en: 'Sure, I have sent the verified link to your WhatsApp right now.', waSent: true, durationMs: 4400 }
+        ],
+        interrupts: {
+          hostel: {
+            q: 'रुकिए—हॉस्टल की सालाना फीस कितनी है?',
+            qEn: 'Wait—what are the annual hostel fees?',
+            a: 'एसी हॉस्टल ₹1.15 लाख और नॉन-एसी ₹88,000 सालाना मेस के साथ है। ब्रोशर व्हाट्सएप कर दिया है।',
+            aEn: 'AC hostel is ₹1.15L and non-AC is ₹88,000/yr with mess. Brochure sent on WhatsApp.'
+          },
+          placements: {
+            q: 'पिछले साल का प्लेसमेंट रेट कितना रहा?',
+            qEn: 'What was last year’s placement rate?',
+            a: 'पिछले साल 94% प्लेसमेंट रहा, औसत पैकेज ₹9.4 LPA और अधिकतम ₹38 LPA था।',
+            aEn: 'Last year achieved 94% placements with ₹9.4 LPA avg and ₹38 LPA highest.'
+          },
+          visit: {
+            q: 'क्या मैं शनिवार को कैंपस विजिट बुक कर सकता हूँ?',
+            qEn: 'Can I book a campus visit for Saturday?',
+            a: 'जी बिल्कुल! शनिवार सुबह 11 बजे आपका कैंपस टूर बुक करके गेट पास व्हाट्सएप पर भेज दिया है।',
+            aEn: 'Certainly! Booked Saturday 11 AM tour and sent your gate pass on WhatsApp.'
+          }
+        }
+      },
+      {
+        key: 'te',
+        pill: 'తెలుగు',
+        heroLabel: 'తెలుగు',
+        full: 'Telugu',
+        locale: 'te-IN',
+        persona: 'Kavya · B.Tech ECE',
+        pitch: 1.12,
+        turns: [
+          { speaker: 'ai', text: 'ఇంటర్‌లో మ్యాథ్స్‌తో 60% మార్కులు ఉండాలి. జూన్ 30 లోపు అప్లై చేయొచ్చు.', en: '60% with Maths in Inter is required. Apply before 30 June.', durationMs: 5000 },
+          { speaker: 'student', text: 'అప్లికేషన్ లింక్ వాట్సాప్‌లో పంపగలరా?', en: 'Can you send the application link on WhatsApp?', durationMs: 3800 },
+          { speaker: 'ai', text: 'తప్పకుండా, ఇప్పుడే మీ వాట్సాప్‌కు లింక్ పంపాను.', en: 'Sure, I have just sent the link to your WhatsApp.', waSent: true, durationMs: 4400 }
+        ],
+        interrupts: {
+          hostel: {
+            q: 'హాస్టల్ ఫీజు సంవత్సరానికి ఎంత?',
+            qEn: 'What are the hostel fees per year?',
+            a: 'ఏసీ హాస్టల్ ₹1.15 లక్షలు, నాన్-ఏసీ ₹88,000 మెస్ తో కలిపి. గైడ్ వాట్సాప్ లో పంపాను.',
+            aEn: 'AC hostel is ₹1.15L, non-AC ₹88,000 with mess. Guide sent on WhatsApp.'
+          },
+          placements: {
+            q: 'ప్లేస్‌మెంట్ రేట్ ఎంత ఉంది?',
+            qEn: 'What is the placement rate?',
+            a: 'గత ఏడాది 94% ప్లేస్‌మెంట్స్ వచ్చాయి; యావరేజ్ ₹9.4 LPA, హైయెస్ట్ ₹38 LPA.',
+            aEn: 'Last year had 94% placements; ₹9.4 LPA average, ₹38 LPA highest.'
+          },
+          visit: {
+            q: 'శనివారం క్యాంపస్ విజిట్ బుక్ చేయగలరా?',
+            qEn: 'Can you book a campus visit on Saturday?',
+            a: 'తప్పకుండా! శనివారం ఉదయం 11 గంటలకు మీ క్యాంపస్ విజిట్ బుక్ చేసి పాస్ పంపాను.',
+            aEn: 'Done! Booked Saturday 11 AM visit and sent your gate pass on WhatsApp.'
+          }
+        }
+      },
+      {
+        key: 'ta',
+        pill: 'தமிழ்',
+        heroLabel: 'தமிழ்',
+        full: 'Tamil',
+        locale: 'ta-IN',
+        persona: 'Karthik · B.Tech CSE',
+        pitch: 0.92,
+        turns: [
+          { speaker: 'ai', text: '12-ஆம் வகுப்பில் கணிதத்துடன் 60% மதிப்பெண் தேவை. ஜூன் 30 கடைசி தேதி.', en: '60% with Maths in Class 12 is required. 30 June is the deadline.', durationMs: 5000 },
+          { speaker: 'student', text: 'விண்ணப்ப லிங்கை வாட்ஸ்அப்பில் அனுப்ப முடியுமா?', en: 'Can you send the application link on WhatsApp?', durationMs: 3800 },
+          { speaker: 'ai', text: 'கண்டிப்பாக, இப்போதே உங்கள் வாட்ஸ்அப்பில் அனுப்பிவிட்டேன்.', en: 'Sure, sent to your WhatsApp right now.', waSent: true, durationMs: 4400 }
+        ],
+        interrupts: {
+          hostel: {
+            q: 'ஹாஸ்டல் கட்டணம் வருடத்திற்கு எவ்வளவு?',
+            qEn: 'What are the annual hostel fees?',
+            a: 'ஏசி அறை ₹1.15 லட்சம், நான்-ஏசி ₹88,000 உணவுடன் சேர்த்து. விவரம் வாட்ஸ்அப்பில் அனுப்பப்பட்டது.',
+            aEn: 'AC room ₹1.15L, non-AC ₹88,000 with mess. Details sent on WhatsApp.'
+          },
+          placements: {
+            q: 'பிளேஸ்மென்ட் விகிதம் எப்படி உள்ளது?',
+            qEn: 'How is the placement rate?',
+            a: 'கடந்த ஆண்டு 94% மாணவர்கள் தேர்வானார்கள்; சராசரி ₹9.4 LPA, அதிகபட்சம் ₹38 LPA.',
+            aEn: '94% placed last year; ₹9.4 LPA average, ₹38 LPA highest.'
+          },
+          visit: {
+            q: 'சனிக்கிழமை கேம்பஸ் விசிட் புக் செய்யலாமா?',
+            qEn: 'Can I book a campus visit for Saturday?',
+            a: 'கண்டிப்பாக! சனிக்கிழமை காலை 11 மணிக்கு விசிட் பதிவு செய்து பாஸ் அனுப்பிவிட்டேன்.',
+            aEn: 'Certainly! Booked Saturday 11 AM tour and sent your pass on WhatsApp.'
+          }
+        }
+      },
+      {
+        key: 'kn',
+        pill: 'ಕನ್ನಡ',
+        heroLabel: 'ಕನ್ನಡ',
+        full: 'Kannada',
+        locale: 'kn-IN',
+        persona: 'Rohan · B.Tech ISE',
+        pitch: 0.92,
+        turns: [
+          { speaker: 'ai', text: 'ಪಿಯುಸಿಯಲ್ಲಿ ಗಣಿತದೊಂದಿಗೆ 60% ಅಂಕಗಳು ಬೇಕು. ಜೂನ್ 30 ಕೊನೆಯ ದಿನಾಂಕ.', en: '60% with Maths in PUC is required. 30 June is the last date.', durationMs: 5000 },
+          { speaker: 'student', text: 'ಅಪ್ಲಿಕೇಶನ್ ಲಿಂಕ್ ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಕಳಿಸಬಹುದಾ?', en: 'Can you send the application link on WhatsApp?', durationMs: 3800 },
+          { speaker: 'ai', text: 'ಖಂಡಿತ, ಈಗಲೇ ನಿಮ್ಮ ವಾಟ್ಸಾಪ್‌ಗೆ ಲಿಂಕ್ ಕಳುಹಿಸಿದ್ದೇನೆ.', en: 'Sure, sent the link to your WhatsApp right now.', waSent: true, durationMs: 4400 }
+        ],
+        interrupts: {
+          hostel: {
+            q: 'ಹಾಸ್ಟೆಲ್ ಫೀಸ್ ವರ್ಷಕ್ಕೆ ಎಷ್ಟು?',
+            qEn: 'What are the hostel fees per year?',
+            a: 'ಎಸಿ ಹಾಸ್ಟೆಲ್ ₹1.15 ಲಕ್ಷ, ನಾನ್-ಎಸಿ ₹88,000 ಮೆಸ್ ಸಹಿತ. ಬ್ರೋಚರ್ ವಾಟ್ಸಾಪ್ ಮಾಡಿದ್ದೇನೆ.',
+            aEn: 'AC hostel ₹1.15L, non-AC ₹88,000 with mess. Brochure sent on WhatsApp.'
+          },
+          placements: {
+            q: 'ಪ್ಲೇಸ್‌ಮೆಂಟ್ ರೇಟ್ ಎಷ್ಟಿದೆ?',
+            qEn: 'What is the placement rate?',
+            a: 'ಕಳೆದ ವರ್ಷ 94% ಪ್ಲೇಸ್‌ಮೆಂಟ್ ಆಗಿದೆ; ಸರಾಸರಿ ₹9.4 LPA ಮತ್ತು ಗರಿಷ್ಠ ₹38 LPA.',
+            aEn: '94% placements last year; ₹9.4 LPA avg and ₹38 LPA highest.'
+          },
+          visit: {
+            q: 'ಶನಿವಾರ ಕ್ಯಾಂಪಸ್ ವಿಸಿಟ್ ಬುಕ್ ಮಾಡಬಹುದಾ?',
+            qEn: 'Can I book a campus visit for Saturday?',
+            a: 'ಖಂಡಿತ! ಶನಿವಾರ ಬೆಳಿಗ್ಗೆ 11 ಗಂಟೆಗೆ ಕ್ಯಾಂಪಸ್ ಟೂರ್ ಬುಕ್ ಮಾಡಿ ಪಾಸ್ ಕಳುಹಿಸಿದ್ದೇನೆ.',
+            aEn: 'Booked Saturday 11 AM tour and sent your gate pass on WhatsApp.'
+          }
+        }
+      },
+      {
+        key: 'mr',
+        pill: 'मराठी',
+        heroLabel: 'मराठी',
+        full: 'Marathi',
+        locale: 'mr-IN',
+        persona: 'Sneha · B.Tech CS',
+        pitch: 1.12,
+        turns: [
+          { speaker: 'ai', text: '१२वी मध्ये गणितासह ६०% गुण आवश्यक आहेत. ३० जूनपर्यंत अर्ज करता येईल.', en: '60% with Maths in 12th is required. Apply till 30 June.', durationMs: 5000 },
+          { speaker: 'student', text: 'अर्जाची लिंक व्हॉट्सॲपवर पाठवाल का?', en: 'Will you send the application link on WhatsApp?', durationMs: 3800 },
+          { speaker: 'ai', text: 'नक्कीच, आत्ताच तुमच्या व्हॉट्सॲपवर लिंक पाठवली आहे.', en: 'Definitely, sent the link to your WhatsApp right now.', waSent: true, durationMs: 4400 }
+        ],
+        interrupts: {
+          hostel: {
+            q: 'हॉस्टेलची वार्षिक फी किती आहे?',
+            qEn: 'What are the annual hostel fees?',
+            a: 'एसी हॉस्टेल ₹1.15 लाख आणि नॉन-एसी ₹88,000 वार्षिक मेससह आहे. माहिती व्हॉट्सॲप केली आहे.',
+            aEn: 'AC hostel ₹1.15L and non-AC ₹88,000/yr with mess. Info sent on WhatsApp.'
+          },
+          placements: {
+            q: 'प्लेसमेंट रेकॉर्ड कसा आहे?',
+            qEn: 'How is the placement record?',
+            a: 'गेल्या वर्षी 94% प्लेसमेंट झाले; सरासरी ₹9.4 LPA आणि सर्वाधिक ₹38 LPA पॅकेज होते.',
+            aEn: '94% placed last year; ₹9.4 LPA average and ₹38 LPA highest.'
+          },
+          visit: {
+            q: 'शनिवारी कॅम्पस व्हिजिट बुक करता येईल का?',
+            qEn: 'Can I book a campus visit for Saturday?',
+            a: 'हो नक्कीच! शनिवारी सकाळी ११ वाजता टूर बुक करून गेट पास व्हॉट्सॲपवर पाठवला आहे.',
+            aEn: 'Booked Saturday 11 AM tour and sent your gate pass on WhatsApp.'
+          }
+        }
+      }
+    ];
+
+    const CAMPAIGN_SCRIPTS = {
+      'Admissions Outreach': {
+        en: '“Hi Ananya, calling from {domain} Admissions — B.Tech CSE applications close 30 June. Sending your verified WhatsApp form link now.”',
+        hi: '“नमस्ते आरव, {domain} एडमिशन से बात कर रहे हैं — आवेदन 30 जून को बंद होंगे। लिंक व्हाट्सएप पर भेज दिया है।”',
+        te: '“నమస్కారం కావ్య, {domain} అడ్మిషన్స్ నుండి — జూన్ 30 లోపు అప్లై చేయండి. వాట్సాప్ లింక్ పంపాను.”',
+        ta: '“வணக்கம் கார்த்திக், {domain} அட்மிஷன்ஸில் இருந்து — கடைசி தேதி ஜூன் 30. வாட்ஸ்அப்பில் லிங்க் அனுப்பினேன்.”',
+        kn: '“ನಮಸ್ಕಾರ ರೋಹನ್, {domain} ಅಡ್ಮಿಷನ್ಸ್‌ನಿಂದ — ಕೊನೆಯ ದಿನಾಂಕ ಜೂನ್ 30. ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಲಿಂಕ್ ಕಳುಹಿಸಿದ್ದೇನೆ.”',
+        mr: '“नमस्कार स्नेहा, {domain} ॲडमिशन्स मधून — अंतिम तारीख ३० जून आहे. व्हॉट्सॲपवर लिंक पाठवली आहे.”'
+      },
+      'Fee Reminders': {
+        en: '“Friendly reminder from {domain}: Semester 1 seat-lock fee is due Friday. Shall I send your verified UPI payment link on WhatsApp?”',
+        hi: '“{domain} से रिमाइंडर: सीट कन्फर्मेशन फीस शुक्रवार तक जमा करनी है। क्या वेरिफाइड पेमेंट लिंक व्हाट्सएप पर भेज दूँ?”',
+        te: '“{domain} రిమైండర్: సీట్ ఫీజు శుక్రవారం లోపు చెల్లించాలి. వెరిఫైడ్ పేమెంట్ లింక్ వాట్సాప్ లో పంపమంటారా?”',
+        ta: '“{domain} நினைவூட்டல்: சீட் கட்டணம் வெள்ளிக்கிழமைக்குள் செலுத்த வேண்டும். பேமெண்ட் லிங்கை வாட்ஸ்அப்பில் அனுப்பவா?”',
+        kn: '“{domain} ರಿಮೈಂಡರ್: ಸೀಟ್ ಫೀಸ್ ಶುಕ್ರವಾರದೊಳಗೆ ಪಾವತಿಸಿ. ಪೇಮೆಂಟ್ ಲಿಂಕ್ ವಾಟ್ಸಾಪ್ ಮಾಡಲಾ?”',
+        mr: '“{domain} कडून स्मरणपत्र: सीट कन्फर्मेशन फी शुक्रवारपर्यंत भरायची आहे. पेमेंट लिंक व्हॉट्सॲपवर पाठवू का?”'
+      },
+      'Campus Visits': {
+        en: '“Hi! We have a guided campus tour at {domain} this Saturday at 11 AM. Shall I lock your visitor pass on WhatsApp?”',
+        hi: '“नमस्ते! इस शनिवार सुबह 11 बजे {domain} कैंपस टूर है। क्या मैं आपका विजिटर पास व्हाट्सएप पर कन्फर्म कर दूँ?”',
+        te: '“నమస్కారం! ఈ శనివారం ఉదయం 11 గంటలకు {domain} క్యాంపస్ టూర్ ఉంది. మీ గేట్ పాస్ వాట్సాప్‌లో బుక్ చేయనా?”',
+        ta: '“வணக்கம்! இந்த சனிக்கிழமை காலை 11 மணிக்கு {domain} கேம்பஸ் டூர் உள்ளது. உங்கள் பாஸை வாட்ஸ்அப்பில் பதிவு செய்யவா?”',
+        kn: '“ನಮಸ್ಕಾರ! ಈ ಶನಿವಾರ ಬೆಳಿಗ್ಗೆ 11 ಗಂಟೆಗೆ {domain} ಕ್ಯಾಂಪಸ್ ಟೂರ್ ಇದೆ. ನಿಮ್ಮ ಗೇಟ್ ಪಾಸ್ ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಬುಕ್ ಮಾಡಲಾ?”',
+        mr: '“नमस्कार! या शनिवारी सकाळी ११ वाजता {domain} कॅम्पस टूर आहे. तुमचा गेट पास व्हॉट्सॲपवर कन्फर्म करू का?”'
+      }
+    };
+
+    const PIPELINE_STAGES = [
+      { name: 'New Enquiry', count: 1420 },
+      { name: 'Contacted', count: 1185 },
+      { name: 'Interested', count: 690 },
+      { name: 'Application Started', count: 482 },
+      { name: 'Documents Submitted', count: 318 },
+      { name: 'Under Review', count: 245 },
+      { name: 'Admitted', count: 186 },
+      { name: 'Enrolled', count: 142 }
+    ];
+
+    const TRACK_STAGES = ['Contacted', 'Interested · 82%', 'Docs Verified', 'Enrolled'];
+
+    const APP = {
+      domain: 'meridian.ac.in',
+      pagesCount: 42,
+      coursesCount: 18,
+      langIdx: 0,
+      constNode: 'connect',
+      autoFlow: true,
+      isScanning: false,
+      campaignMode: 'Admissions Outreach',
+      callsPlaced: 38,
+      warmLeads: 14,
+      seatsEnrolled: 142,
+      enquiries: 5000,
+      applicants: [
+        { id: 'ananya', name: 'Ananya Sharma', course: 'B.Tech CSE', stageIdx: 1 },
+        { id: 'rohan', name: 'Rohan Verma', course: 'MBA Finance', stageIdx: 0 },
+        { id: 'kavya', name: 'Kavya Reddy', course: 'B.Tech ECE', stageIdx: 2 }
+      ],
+      platformTab: 'voice',
+      wcMode: 'chat',
+      wcMessages: [],
+      pipelineIdx: 2,
+      roleKey: 'officers'
+    };
+
+    const CALL = {
+      isPlaying: true,
+      soundOn: false,
+      turnIdx: 0,
+      seconds: 0,
+      visualState: 'ai',
+      inInterrupt: false,
+      token: 0,
+      energy: 0.74,
+      targetEnergy: 0.74,
+      timerHandle: null,
+      wordHandle: null
+    };
+
+    /* =========================================================================
+       3. FLOATING DARK PILL STICKY NAVBAR SCROLL CONTROLLER
+       ========================================================================= */
+    function syncFloatingScrollNav() {
+      try {
+        const nav = document.getElementById('floating-scroll-nav');
+        if (!nav) return;
+        if (window.scrollY > 360) {
+          nav.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
+          nav.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+        } else {
+          nav.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
+          nav.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+        }
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       4. SAFE TOAST, DRAWER & MODAL HELPERS
+       ========================================================================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      try {
+        const box = document.getElementById('global-toast');
+        const txt = document.getElementById('global-toast-text');
+        if (!box || !txt) return;
+        txt.textContent = msg;
+        box.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          box.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+        }, 3000);
+      } catch (e) {}
+    }
+
+    function openMobileDrawer() {
+      const el = document.getElementById('mobile-drawer');
+      if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
+    }
+    function closeMobileDrawer() {
+      const el = document.getElementById('mobile-drawer');
+      if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+    }
+    function openInternshipsModal() {
+      const el = document.getElementById('internships-modal');
+      if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
+    }
+    function closeInternshipsModal() {
+      const el = document.getElementById('internships-modal');
+      if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+    }
+
+    /* =========================================================================
+       5. SAFE WEB AUDIO & WEB SPEECH API WRAPPERS
+       ========================================================================= */
+    let audioCtx = null;
+
+    function playMicroChime(freqs) {
+      if (!CALL.soundOn) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        const now = audioCtx.currentTime;
+        freqs.forEach(function (freq, i) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.06);
+          gain.gain.setValueAtTime(0.0001, now + i * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.045, now + i * 0.06 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.06 + 0.18);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.06);
+          osc.stop(now + i * 0.06 + 0.2);
+        });
+      } catch (e) {}
+    }
+
+    function stopSpeechSafe() {
+      try {
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (e) {}
+    }
+
+    function speakSafe(text, locale, speaker, studentPitch, onEnd) {
+      if (!CALL.soundOn) return false;
+      try {
+        if (typeof window === 'undefined' || !('speechSynthesis' in window) || !window.speechSynthesis) {
+          return false;
+        }
+        window.speechSynthesis.cancel();
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const lc = locale.toLowerCase();
+        const prefix = lc.split('-')[0];
+        let chosen = null;
+
+        if (voices && voices.length) {
+          chosen =
+            voices.find(function (v) { return v.lang && v.lang.toLowerCase().replace('_', '-') === lc; }) ||
+            voices.find(function (v) { return v.lang && v.lang.toLowerCase().startsWith(prefix); }) ||
+            voices.find(function (v) { return v.lang && v.lang.toLowerCase().replace('_', '-') === 'en-in'; }) ||
+            voices.find(function (v) { return v.lang && v.lang.toLowerCase().startsWith('en'); }) ||
+            voices[0];
+        }
+
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = chosen && chosen.lang && chosen.lang.toLowerCase().startsWith(prefix) ? chosen.lang : locale;
+        if (chosen) utter.voice = chosen;
+        utter.rate = speaker === 'ai' ? 1.0 : 1.04;
+        utter.pitch = speaker === 'ai' ? 1.05 : (studentPitch || 0.96);
+        utter.onboundary = function () {
+          CALL.energy = Math.min(1, CALL.energy + 0.3);
+        };
+        utter.onend = function () { if (onEnd) onEnd(); };
+        utter.onerror = function () { if (onEnd) onEnd(); };
+        window.speechSynthesis.speak(utter);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    /* =========================================================================
+       6. CROSS-SYNCED DOMAIN & 6-LANGUAGE SYNC
+       ========================================================================= */
+    function setGlobalDomain(raw) {
+      const cleaned = String(raw || 'meridian.ac.in')
+        .trim()
+        .replace(/^https?:\/\//i, '')
+        .replace(/^www\./i, '')
+        .split('/')[0] || 'meridian.ac.in';
+
+      APP.domain = cleaned;
+      if (cleaned === 'rvce.edu.in') {
+        APP.pagesCount = 68;
+        APP.coursesCount = 24;
+      } else if (cleaned === 'vit.ac.in') {
+        APP.pagesCount = 94;
+        APP.coursesCount = 32;
+      } else {
+        APP.pagesCount = 42 + ((cleaned.length * 3) % 35);
+        APP.coursesCount = 16 + (cleaned.length % 12);
+      }
+
+      document.querySelectorAll('[data-campus-domain]').forEach(function (el) {
+        el.textContent = cleaned;
+      });
+
+      const demoSiteInput = document.getElementById('demo-website');
+      if (demoSiteInput) {
+        demoSiteInput.value = 'www.' + cleaned;
+        demoSiteInput.placeholder = 'www.' + cleaned;
+      }
+
+      resetWebConnectMessages();
+      if (APP.platformTab === 'webconnect') renderPlatform();
+      if (APP.constNode === 'connect' || APP.constNode === 'automate') renderConstellationBar();
+    }
+
+    function renderLanguagePillsAll() {
+      const heroWrap = document.getElementById('hero-lang-pills');
+      const cardWrap = document.getElementById('call-lang-pills');
+
+      if (heroWrap) {
+        heroWrap.innerHTML = LANG_SCENARIOS.map(function (l, idx) {
+          const active = idx === APP.langIdx;
+          return (
+            '<button type="button" data-sync-lang="' + idx + '" class="text-[12px] font-medium px-3 py-1 rounded-full border transition cursor-pointer ' +
+            (active
+              ? 'bg-[#7C3AED] border-[#7C3AED] text-white shadow-sm'
+              : 'bg-white border-slate-900/10 text-[#334155] hover:border-[#7C3AED]/45 hover:text-[#6D28D9]') +
+            '">' + l.heroLabel + '</button>'
+          );
+        }).join('');
+
+        heroWrap.querySelectorAll('[data-sync-lang]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            switchGlobalLanguage(Number(btn.getAttribute('data-sync-lang')));
+          });
+        });
+      }
+
+      if (cardWrap) {
+        cardWrap.innerHTML = LANG_SCENARIOS.map(function (l, idx) {
+          const active = idx === APP.langIdx;
+          return (
+            '<button type="button" data-card-lang="' + idx + '" class="shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full border transition cursor-pointer ' +
+            (active
+              ? 'bg-[#7C3AED] border-[#7C3AED] text-white shadow-sm'
+              : 'bg-[#F3F1EB] border-slate-900/[0.06] text-[#334155] hover:bg-[#EDE9FE] hover:text-[#6D28D9]') +
+            '">' + l.pill + '</button>'
+          );
+        }).join('');
+
+        cardWrap.querySelectorAll('[data-card-lang]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            switchGlobalLanguage(Number(btn.getAttribute('data-card-lang')));
+          });
+        });
+      }
+    }
+
+    function switchGlobalLanguage(idx) {
+      APP.langIdx = idx % LANG_SCENARIOS.length;
+      CALL.seconds = 0;
+      const timerEl = document.getElementById('call-timer');
+      if (timerEl) timerEl.textContent = '0:00';
+      renderLanguagePillsAll();
+      if (APP.constNode === 'automate') renderConstellationBar();
+      playMicroChime([523.25, 659.25]);
+      startCallTurn(0);
+    }
+
+    /* =========================================================================
+       7. INTERACTIVE 4-NODE CONSTELLATION + ANIMATED SVG DATA PACKETS
+       ========================================================================= */
+    const activePackets = [];
+    const PACKET_COLORS = {
+      teal: { color: '#14B8A6', filter: 'url(#pkt-teal)' },
+      violet: { color: '#7C3AED', filter: 'url(#pkt-violet)' },
+      emerald: { color: '#10B981', filter: 'url(#pkt-emerald)' }
+    };
+
+    function spawnPacket(route, colorKey, speed, delayMs) {
+      setTimeout(function () {
+        try {
+          const layer = document.getElementById('svg-packets-layer');
+          if (!layer) return;
+          const pal = PACKET_COLORS[colorKey] || PACKET_COLORS.teal;
+          const ns = 'http://www.w3.org/2000/svg';
+          const g = document.createElementNS(ns, 'g');
+
+          const trail = document.createElementNS(ns, 'circle');
+          trail.setAttribute('r', '2.8');
+          trail.setAttribute('fill', pal.color);
+          trail.setAttribute('opacity', '0.45');
+
+          const head = document.createElementNS(ns, 'circle');
+          head.setAttribute('r', '4.3');
+          head.setAttribute('fill', '#FFFFFF');
+          head.setAttribute('stroke', pal.color);
+          head.setAttribute('stroke-width', '2.2');
+          head.setAttribute('filter', pal.filter);
+
+          g.appendChild(trail);
+          g.appendChild(head);
+          layer.appendChild(g);
+
+          activePackets.push({
+            route: route,
+            segIdx: 0,
+            t: 0,
+            speed: speed || 0.018,
+            g: g,
+            head: head,
+            trail: trail
+          });
+        } catch (e) {}
+      }, delayMs || 0);
+    }
+
+    function animateConstellationPackets() {
+      try {
+        for (let i = activePackets.length - 1; i >= 0; i--) {
+          const p = activePackets[i];
+          p.t += p.speed;
+          if (p.t >= 1) {
+            p.segIdx += 1;
+            p.t = 0;
+            if (p.segIdx >= p.route.length) {
+              if (p.g && p.g.parentNode) p.g.parentNode.removeChild(p.g);
+              activePackets.splice(i, 1);
+              continue;
+            }
+          }
+          const pathEl = document.getElementById('arc-' + p.route[p.segIdx]);
+          if (!pathEl || typeof pathEl.getTotalLength !== 'function') continue;
+          const len = pathEl.getTotalLength();
+          const ptH = pathEl.getPointAtLength(Math.min(len, p.t * len));
+          const ptT = pathEl.getPointAtLength(Math.max(0, (p.t - 0.06) * len));
+          p.head.setAttribute('cx', ptH.x.toFixed(1));
+          p.head.setAttribute('cy', ptH.y.toFixed(1));
+          p.trail.setAttribute('cx', ptT.x.toFixed(1));
+          p.trail.setAttribute('cy', ptT.y.toFixed(1));
+        }
+      } catch (e) {}
+      requestAnimationFrame(animateConstellationPackets);
+    }
+
+    function updateConstellationBadges() {
+      const a = document.getElementById('badge-automate-count');
+      const t = document.getElementById('badge-track-count');
+      const e = document.getElementById('badge-enroll-count');
+      if (a) a.textContent = String(APP.callsPlaced);
+      if (t) t.textContent = String(APP.warmLeads);
+      if (e) e.textContent = String(APP.seatsEnrolled);
+    }
+
+    function runSiteSync(urlVal) {
+      if (APP.isScanning) return;
+      APP.isScanning = true;
+      renderConstellationBar();
+      spawnPacket(['ca', 'ae'], 'teal', 0.024, 0);
+      spawnPacket(['ct', 'te'], 'violet', 0.022, 160);
+      spawnPacket(['ca', 'ae'], 'teal', 0.022, 340);
+
+      setTimeout(function () {
+        APP.isScanning = false;
+        setGlobalDomain(urlVal);
+        spawnPacket(['ca', 'ae'], 'emerald', 0.024, 0);
+        showToast('Synced ' + APP.domain + ' (' + APP.pagesCount + ' pages) across Admivoice');
+      }, 1200);
+    }
+
+    function computeROI(enquiries) {
+      const hoursSaved = Math.round(enquiries * 0.128);
+      const extraSeats = Math.round(enquiries * 0.029);
+      const lakhsSaved = enquiries * 0.0085;
+      const defaultsText = lakhsSaved >= 100
+        ? '₹' + (lakhsSaved / 100).toFixed(2) + 'Cr'
+        : '₹' + lakhsSaved.toFixed(1) + 'L';
+      return { hoursSaved: hoursSaved, extraSeats: extraSeats, defaultsText: defaultsText };
+    }
+
+    function renderConstellationBar() {
+      document.querySelectorAll('[data-node]').forEach(function (btn) {
+        btn.classList.toggle('is-active', btn.getAttribute('data-node') === APP.constNode);
+      });
+
+      document.querySelectorAll('.cmd-tab-btn').forEach(function (btn) {
+        const active = btn.getAttribute('data-cmd-tab') === APP.constNode;
+        btn.className = active
+          ? 'cmd-tab-btn text-[11.5px] font-medium px-3 py-1 rounded-full bg-[#7C3AED] text-white shadow-sm transition cursor-pointer whitespace-nowrap'
+          : 'cmd-tab-btn text-[11.5px] font-medium px-3 py-1 rounded-full bg-[#F3F1EB] text-[#334155] hover:bg-[#EDE9FE] hover:text-[#6D28D9] transition cursor-pointer whitespace-nowrap';
+      });
+
+      const body = document.getElementById('constellation-command-body');
+      if (!body) return;
+
+      if (APP.constNode === 'connect') {
+        const presets = ['meridian.ac.in', 'rvce.edu.in', 'vit.ac.in'];
+        body.innerHTML =
+          '<div class="anim-fade space-y-2.5">' +
+            '<form id="const-sync-form" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">' +
+              '<input id="const-url-input" type="text" value="' + APP.domain + '" placeholder="meridian.ac.in" class="flex-1 bg-white border border-slate-900/12 focus:border-[#7C3AED] rounded-full px-4 py-2 text-[12.5px] font-mono text-[#0F172A] placeholder-[#94A3B8] focus:outline-none transition" />' +
+              '<button type="submit" ' + (APP.isScanning ? 'disabled' : '') + ' class="shrink-0 bg-[#7C3AED] hover:bg-[#6D28D9] disabled:opacity-60 text-white text-[12px] font-semibold px-5 py-2 rounded-full transition cursor-pointer shadow-sm">' +
+                (APP.isScanning ? 'Scanning…' : 'Sync Site') +
+              '</button>' +
+            '</form>' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<div class="flex flex-wrap items-center gap-1.5">' +
+                '<span class="font-mono text-[10.5px] text-[#475569]">Presets:</span>' +
+                presets.map(function (p) {
+                  const sel = APP.domain === p;
+                  return '<button type="button" data-site-preset="' + p + '" class="font-mono text-[11px] px-2.5 py-0.5 rounded-full border transition cursor-pointer ' +
+                    (sel
+                      ? 'bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] font-medium'
+                      : 'bg-white border-slate-900/10 text-[#334155] hover:border-[#7C3AED]/40') +
+                    '">' + p + '</button>';
+                }).join('') +
+              '</div>' +
+              '<span class="font-mono text-[11px] font-medium text-[#0F766E]">' +
+                (APP.isScanning ? '◌ Scanning courses, fees & deadlines…' : '✓ Courses, fees & deadlines synced') +
+              '</span>' +
+            '</div>' +
+          '</div>';
+
+        const form = document.getElementById('const-sync-form');
+        if (form) {
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const inp = document.getElementById('const-url-input');
+            runSiteSync(inp ? inp.value : APP.domain);
+          });
+        }
+        body.querySelectorAll('[data-site-preset]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            runSiteSync(b.getAttribute('data-site-preset'));
+          });
+        });
+      } else if (APP.constNode === 'automate') {
+        const modes = ['Admissions Outreach', 'Fee Reminders', 'Campus Visits'];
+        const curLang = LANG_SCENARIOS[APP.langIdx];
+        const script = ((CAMPAIGN_SCRIPTS[APP.campaignMode] && CAMPAIGN_SCRIPTS[APP.campaignMode][curLang.key]) || '').replace('{domain}', APP.domain);
+
+        body.innerHTML =
+          '<div class="anim-fade space-y-2.5">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<div class="flex flex-wrap items-center gap-1.5">' +
+                modes.map(function (m) {
+                  const active = APP.campaignMode === m;
+                  return '<button type="button" data-camp-mode="' + m + '" class="text-[11px] font-medium px-2.5 py-1 rounded-full border transition cursor-pointer ' +
+                    (active
+                      ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                      : 'bg-white text-[#334155] border-slate-900/10 hover:border-[#7C3AED]/40') +
+                    '">' + m + '</button>';
+                }).join('') +
+              '</div>' +
+              '<button id="run-burst-btn" type="button" class="bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[11.5px] font-semibold px-4 py-1.5 rounded-full transition cursor-pointer shadow-sm">⚡ Fire 10-Lead Call Burst</button>' +
+            '</div>' +
+            '<div class="rounded-xl bg-white border border-slate-900/[0.08] px-3 py-2 flex items-start justify-between gap-2">' +
+              '<div class="min-w-0">' +
+                '<div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6D28D9]">Live Script · ' + curLang.full + ' · ' + APP.domain + '</div>' +
+                '<p class="mt-0.5 text-[12px] text-[#334155] leading-snug">' + script + '</p>' +
+              '</div>' +
+              '<span class="font-mono text-[10.5px] text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4] px-2 py-0.5 rounded-full shrink-0">' + APP.callsPlaced + ' live</span>' +
+            '</div>' +
+          '</div>';
+
+        body.querySelectorAll('[data-camp-mode]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            APP.campaignMode = b.getAttribute('data-camp-mode');
+            spawnPacket(['ca', 'ae'], 'violet', 0.022, 0);
+            renderConstellationBar();
+          });
+        });
+        const burstBtn = document.getElementById('run-burst-btn');
+        if (burstBtn) {
+          burstBtn.addEventListener('click', function () {
+            [0, 90, 180, 270, 380].forEach(function (d, i) {
+              spawnPacket(i % 2 === 0 ? ['ca', 'ae'] : ['ct', 'te'], i % 2 === 0 ? 'violet' : 'teal', 0.024, d);
+            });
+            APP.callsPlaced += 10;
+            APP.warmLeads += 2;
+            updateConstellationBadges();
+            renderConstellationBar();
+            showToast('Fired 10-lead ' + APP.campaignMode + ' burst in ' + curLang.full);
+          });
+        }
+      } else if (APP.constNode === 'track') {
+        body.innerHTML =
+          '<div class="anim-fade space-y-2">' +
+            APP.applicants.map(function (a) {
+              const enrolled = a.stageIdx >= TRACK_STAGES.length - 1;
+              return (
+                '<div class="rounded-xl bg-white border border-slate-900/[0.08] px-3 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">' +
+                  '<div class="min-w-0">' +
+                    '<div class="text-[12.5px] font-semibold text-[#0F172A] truncate">' + a.name + ' <span class="font-normal text-[11px] text-[#475569]">· ' + a.course + '</span></div>' +
+                  '</div>' +
+                  '<div class="flex items-center gap-2 shrink-0 ml-auto">' +
+                    '<span class="font-mono text-[10.5px] px-2.5 py-0.5 rounded-full border ' +
+                      (enrolled ? 'bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] font-medium' : 'bg-[#F3F0FF] border-[#DDD6FE] text-[#6D28D9]') +
+                    '">' + TRACK_STAGES[a.stageIdx] + '</span>' +
+                    (enrolled
+                      ? '<span class="font-mono text-[10.5px] font-semibold text-[#0F766E]">✓ Seat Locked</span>'
+                      : '<button type="button" data-adv-id="' + a.id + '" class="bg-[#0F172A] hover:bg-[#7C3AED] text-white text-[11px] font-medium px-3 py-1 rounded-full transition cursor-pointer">Advance →</button>') +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>';
+
+        body.querySelectorAll('[data-adv-id]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            const st = APP.applicants.find(function (x) { return x.id === b.getAttribute('data-adv-id'); });
+            if (!st || st.stageIdx >= TRACK_STAGES.length - 1) return;
+            st.stageIdx += 1;
+            if (st.stageIdx === TRACK_STAGES.length - 1) {
+              APP.seatsEnrolled += 1;
+              APP.warmLeads = Math.max(1, APP.warmLeads - 1);
+              PIPELINE_STAGES[7].count = APP.seatsEnrolled;
+              spawnPacket(['te'], 'emerald', 0.022, 0);
+              spawnPacket(['te'], 'teal', 0.019, 120);
+              renderPipeline();
+              showToast(st.name + ' reached Enrolled — Enroll counter updated to ' + APP.seatsEnrolled);
+            } else {
+              spawnPacket(['te'], 'teal', 0.022, 0);
+            }
+            updateConstellationBadges();
+            renderConstellationBar();
+          });
+        });
+      } else {
+        const roi = computeROI(APP.enquiries);
+        const pct = ((APP.enquiries - 1000) / 24000) * 100;
+        body.innerHTML =
+          '<div class="anim-fade space-y-2.5">' +
+            '<div class="rounded-xl bg-white border border-slate-900/[0.08] px-3.5 py-2.5">' +
+              '<div class="flex items-center justify-between text-[12px] mb-1.5">' +
+                '<span class="font-medium text-[#334155]">Annual Student Enquiries (' + APP.domain + ')</span>' +
+                '<strong id="roi-enq-val" class="font-mono text-[13px] font-semibold text-[#7C3AED]">' + APP.enquiries.toLocaleString('en-IN') + '</strong>' +
+              '</div>' +
+              '<input id="roi-slider" type="range" min="1000" max="25000" step="500" value="' + APP.enquiries + '" class="roi-slider" style="background: linear-gradient(90deg, #7C3AED 0%, #14B8A6 ' + pct + '%, rgba(15,23,42,0.1) ' + pct + '%);" />' +
+            '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono">' +
+              '<div class="rounded-xl bg-white border border-slate-900/[0.08] px-3 py-2"><div class="text-[9px] uppercase text-[#475569]">Counsellor Hours Saved/mo</div><div id="roi-hrs-val" class="text-[15px] font-semibold text-[#0F172A] mt-0.5">' + roi.hoursSaved.toLocaleString('en-IN') + ' hrs</div></div>' +
+              '<div class="rounded-xl bg-[#F0FDFA] border border-[#99F6E4] px-3 py-2"><div class="text-[9px] uppercase text-[#0F766E]">Extra Seats / yr</div><div id="roi-seats-val" class="text-[15px] font-semibold text-[#0D9488] mt-0.5">+' + roi.extraSeats + ' seats</div></div>' +
+              '<div class="rounded-xl bg-[#F3F0FF] border border-[#DDD6FE] px-3 py-2"><div class="text-[9px] uppercase text-[#6D28D9]">Fee Defaults Prevented</div><div id="roi-def-val" class="text-[15px] font-semibold text-[#7C3AED] mt-0.5">' + roi.defaultsText + '</div></div>' +
+            '</div>' +
+          '</div>';
+
+        const slider = document.getElementById('roi-slider');
+        if (slider) {
+          slider.addEventListener('input', function (e) {
+            APP.enquiries = Number(e.target.value);
+            const r = computeROI(APP.enquiries);
+            const p = ((APP.enquiries - 1000) / 24000) * 100;
+            slider.style.background = 'linear-gradient(90deg, #7C3AED 0%, #14B8A6 ' + p + '%, rgba(15,23,42,0.1) ' + p + '%)';
+            const enqOut = document.getElementById('roi-enq-val');
+            const hrsOut = document.getElementById('roi-hrs-val');
+            const seatsOut = document.getElementById('roi-seats-val');
+            const defOut = document.getElementById('roi-def-val');
+            if (enqOut) enqOut.textContent = APP.enquiries.toLocaleString('en-IN');
+            if (hrsOut) hrsOut.textContent = r.hoursSaved.toLocaleString('en-IN') + ' hrs';
+            if (seatsOut) seatsOut.textContent = '+' + r.extraSeats + ' seats';
+            if (defOut) defOut.textContent = r.defaultsText;
+            if (Math.random() > 0.65) spawnPacket(['ae'], 'emerald', 0.024, 0);
+          });
+        }
+      }
+    }
+
+    /* =========================================================================
+       8. LIVE 6-LANGUAGE AI VOICE CALL ENGINE + 60FPS DARK OSCILLOSCOPE CANVAS
+       ========================================================================= */
+    function updateCallCardUI() {
+      const card = document.getElementById('live-call-card');
+      const badge = document.getElementById('speaker-overlay-badge');
+      const pauseIcon = document.getElementById('icon-pause');
+      const playIcon = document.getElementById('icon-play');
+      const soundBtn = document.getElementById('sound-toggle-btn');
+      const soundIcon = document.getElementById('sound-toggle-icon');
+      const soundLabel = document.getElementById('sound-toggle-label');
+      const personaEl = document.getElementById('call-persona-label');
+
+      const sc = LANG_SCENARIOS[APP.langIdx];
+      if (personaEl) personaEl.textContent = sc.persona;
+
+      const stateVal = CALL.isPlaying ? CALL.visualState : 'paused';
+      if (card) card.setAttribute('data-state', stateVal);
+      if (pauseIcon) pauseIcon.classList.toggle('hidden', !CALL.isPlaying);
+      if (playIcon) playIcon.classList.toggle('hidden', CALL.isPlaying);
+
+      if (badge) {
+        if (!CALL.isPlaying) {
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span><span class="text-slate-300">PAUSED</span>';
+        } else if (CALL.visualState === 'student') {
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#14B8A6] animate-pulse"></span><span class="text-teal-200">STUDENT</span>';
+        } else if (CALL.visualState === 'barge') {
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span><span class="text-amber-300">INTERRUPT</span>';
+        } else if (CALL.visualState === 'action') {
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span class="text-emerald-200">WHATSAPP SENT</span>';
+        } else {
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#A100FF] animate-pulse"></span><span class="text-purple-200">AI SPEAKING</span>';
+        }
+      }
+
+      if (soundBtn && soundIcon && soundLabel) {
+        if (CALL.soundOn) {
+          soundBtn.className = 'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-medium border bg-[#F0FDFA] hover:bg-[#CCFBF1] border-[#99F6E4] text-[#0F766E] transition cursor-pointer whitespace-nowrap';
+          soundIcon.textContent = '🔊';
+          soundLabel.textContent = 'Mute';
+        } else {
+          soundBtn.className = 'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-medium border bg-[#F3F0FF] hover:bg-[#EDE9FE] border-[#DDD6FE] text-[#6D28D9] transition cursor-pointer whitespace-nowrap';
+          soundIcon.textContent = '🔇';
+          soundLabel.textContent = 'Listen';
+        }
+      }
+    }
+
+    function clearCallTimers() {
+      if (CALL.timerHandle) { clearTimeout(CALL.timerHandle); CALL.timerHandle = null; }
+      if (CALL.wordHandle) { clearInterval(CALL.wordHandle); CALL.wordHandle = null; }
+    }
+
+    function streamCaptionAndSpeak(text, subEn, speaker, durationMs, locale, studentPitch, onComplete) {
+      const myToken = CALL.token;
+      clearCallTimers();
+
+      const mainEl = document.getElementById('caption-main');
+      const subEl = document.getElementById('caption-sub');
+      if (subEl) {
+        if (subEn) {
+          subEl.textContent = subEn;
+          subEl.classList.remove('hidden');
+        } else {
+          subEl.textContent = '';
+          subEl.classList.add('hidden');
+        }
+      }
+
+      const words = text.split(/(\s+)/);
+      let idx = 0;
+      if (mainEl) mainEl.textContent = '';
+      CALL.targetEnergy = 0.86;
+
+      let speechEnded = false;
+      let fallbackEnded = false;
+      let doneCalled = false;
+
+      function tryAdvance() {
+        if (doneCalled || myToken !== CALL.token || !CALL.isPlaying) return;
+        if (idx < words.length) return;
+        if (CALL.soundOn && !speechEnded && !fallbackEnded) return;
+        doneCalled = true;
+        CALL.targetEnergy = 0.24;
+        CALL.timerHandle = setTimeout(function () {
+          if (myToken === CALL.token && CALL.isPlaying && onComplete) onComplete();
+        }, 640);
+      }
+
+      const spoke = speakSafe(text, locale, speaker, studentPitch, function () {
+        speechEnded = true;
+        tryAdvance();
+      });
+
+      const stepMs = Math.max(40, Math.floor((durationMs * 0.72) / Math.max(1, words.length)));
+      CALL.wordHandle = setInterval(function () {
+        if (myToken !== CALL.token || !CALL.isPlaying) {
+          clearInterval(CALL.wordHandle);
+          return;
+        }
+        idx += 1;
+        if (mainEl) mainEl.textContent = words.slice(0, idx).join('');
+        CALL.targetEnergy = 0.56 + Math.random() * 0.42;
+
+        if (idx >= words.length) {
+          clearInterval(CALL.wordHandle);
+          if (!spoke) {
+            fallbackEnded = true;
+            tryAdvance();
+          } else {
+            CALL.timerHandle = setTimeout(function () {
+              fallbackEnded = true;
+              tryAdvance();
+            }, Math.max(1800, durationMs * 0.55));
+          }
+        }
+      }, stepMs);
+    }
+
+    function startCallTurn(turnIdx) {
+      CALL.token += 1;
+      clearCallTimers();
+      stopSpeechSafe();
+
+      const sc = LANG_SCENARIOS[APP.langIdx];
+      CALL.turnIdx = turnIdx % sc.turns.length;
+      CALL.inInterrupt = false;
+      const turn = sc.turns[CALL.turnIdx];
+
+      const bargePill = document.getElementById('barge-flash-pill');
+      const waPill = document.getElementById('wa-sent-pill');
+      if (bargePill) bargePill.classList.add('hidden');
+      if (waPill) waPill.classList.toggle('hidden', !turn.waSent);
+
+      CALL.visualState = turn.waSent ? 'action' : turn.speaker;
+      updateCallCardUI();
+
+      if (turn.waSent) playMicroChime([784, 1046]);
+
+      streamCaptionAndSpeak(
+        turn.text,
+        turn.en,
+        turn.speaker,
+        turn.durationMs,
+        sc.locale,
+        sc.pitch,
+        function () {
+          startCallTurn((CALL.turnIdx + 1) % sc.turns.length);
+        }
+      );
+    }
+
+    function triggerBargeIn(key) {
+      const sc = LANG_SCENARIOS[APP.langIdx];
+      const item = sc.interrupts[key];
+      if (!item) return;
+
+      CALL.token += 1;
+      const myToken = CALL.token;
+      clearCallTimers();
+      stopSpeechSafe();
+
+      CALL.isPlaying = true;
+      CALL.inInterrupt = true;
+      CALL.visualState = 'barge';
+
+      const bargePill = document.getElementById('barge-flash-pill');
+      const waPill = document.getElementById('wa-sent-pill');
+      if (bargePill) bargePill.classList.remove('hidden');
+      if (waPill) waPill.classList.add('hidden');
+
+      playMicroChime([880, 440]);
+      updateCallCardUI();
+
+      streamCaptionAndSpeak(item.q, item.qEn, 'student', 2300, sc.locale, sc.pitch, function () {
+        if (myToken !== CALL.token || !CALL.isPlaying) return;
+        CALL.visualState = 'action';
+        if (waPill) waPill.classList.remove('hidden');
+        playMicroChime([784, 1046]);
+        updateCallCardUI();
+
+        streamCaptionAndSpeak(item.a, item.aEn, 'ai', 4600, sc.locale, sc.pitch, function () {
+          if (myToken !== CALL.token || !CALL.isPlaying) return;
+          if (bargePill) bargePill.classList.add('hidden');
+          CALL.inInterrupt = false;
+          startCallTurn((CALL.turnIdx + 1) % sc.turns.length);
+        });
+      });
+    }
+
+    function activateLiveVoiceFromNav() {
+      const anchor = document.getElementById('live-call-section');
+      if (anchor) anchor.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      CALL.isPlaying = true;
+      CALL.soundOn = true;
+      updateCallCardUI();
+      playMicroChime([523.25, 659.25]);
+      startCallTurn(CALL.turnIdx);
+      showToast('Live AI Voice audio ON (' + LANG_SCENARIOS[APP.langIdx].full + ')');
+    }
+
+    /* 60fps HTML5 Canvas Fluid Oscilloscope (Dark Pod for Crisp Glowing Waveforms) */
+    function initVoiceCanvas() {
+      const canvas = document.getElementById('voice-canvas');
+      const wrap = document.getElementById('voice-canvas-wrap');
+      if (!canvas || !wrap) return;
+
+      let ctx = null;
+      try { ctx = canvas.getContext('2d'); } catch (e) { return; }
+      if (!ctx) return;
+
+      let cw = 320;
+      let ch = 56;
+
+      function resize() {
+        try {
+          const rect = wrap.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          cw = Math.max(200, rect.width || 320);
+          ch = Math.max(48, rect.height || 56);
+          canvas.width = Math.floor(cw * dpr);
+          canvas.height = Math.floor(ch * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        } catch (e) {}
+      }
+
+      try {
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(resize).observe(wrap);
+        } else {
+          window.addEventListener('resize', resize);
+        }
+      } catch (e) {}
+      resize();
+
+      const rgb = { r1: 161, g1: 0, b1: 255, r2: 192, g2: 132, b2: 252 };
+      let phase = 0;
+
+      function draw() {
+        try {
+          const st = CALL.isPlaying ? CALL.visualState : 'paused';
+          const target =
+            st === 'student' ? { r1: 20, g1: 184, b1: 166, r2: 94, g2: 234, b2: 212 } :
+            st === 'action' ? { r1: 16, g1: 185, b1: 129, r2: 110, g2: 231, b2: 183 } :
+            st === 'barge' ? { r1: 245, g1: 158, b1: 11, r2: 252, g2: 211, b2: 77 } :
+            st === 'paused' ? { r1: 148, g1: 163, b1: 184, r2: 100, g2: 116, b2: 139 } :
+            { r1: 161, g1: 0, b1: 255, r2: 192, g2: 132, b2: 252 };
+
+          rgb.r1 += (target.r1 - rgb.r1) * 0.08;
+          rgb.g1 += (target.g1 - rgb.g1) * 0.08;
+          rgb.b1 += (target.b1 - rgb.b1) * 0.08;
+          rgb.r2 += (target.r2 - rgb.r2) * 0.08;
+          rgb.g2 += (target.g2 - rgb.g2) * 0.08;
+          rgb.b2 += (target.b2 - rgb.b2) * 0.08;
+
+          const desired = CALL.isPlaying ? CALL.targetEnergy : 0.14;
+          CALL.energy += (desired - CALL.energy) * 0.12;
+          if (CALL.isPlaying) CALL.targetEnergy = Math.max(0.28, CALL.targetEnergy * 0.985);
+          phase += CALL.isPlaying ? (0.055 + CALL.energy * 0.04) : 0.02;
+
+          ctx.clearRect(0, 0, cw, ch);
+          const midY = ch / 2;
+          const c1 = 'rgb(' + Math.round(rgb.r1) + ',' + Math.round(rgb.g1) + ',' + Math.round(rgb.b1) + ')';
+          const c2 = 'rgb(' + Math.round(rgb.r2) + ',' + Math.round(rgb.g2) + ',' + Math.round(rgb.b2) + ')';
+
+          // Center horizon hairline
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, midY);
+          ctx.lineTo(cw, midY);
+          ctx.stroke();
+
+          // Mirrored micro-bars across full width
+          const barCount = Math.max(28, Math.floor(cw / 6.5));
+          const stepX = cw / barCount;
+          for (let i = 0; i < barCount; i++) {
+            const norm = i / (barCount - 1);
+            const fade = Math.sin(norm * Math.PI);
+            const s = Math.sin(norm * 14 + phase * 1.45) * 0.45 + Math.cos(norm * 25 - phase * 2.1) * 0.35;
+            const amp = (2.5 + Math.abs(s) * 18 * CALL.energy) * Math.pow(fade, 0.7);
+            ctx.fillStyle = 'rgba(' + Math.round(rgb.r2) + ',' + Math.round(rgb.g2) + ',' + Math.round(rgb.b2) + ',' + (0.16 + 0.34 * fade).toFixed(2) + ')';
+            ctx.fillRect(i * stepX + stepX * 0.5 - 1, midY - amp, 2, amp * 2);
+          }
+
+          // 3 Glowing Fluid Sine Waves
+          const waves = [
+            { amp: 15, freq: 2.6, speed: 1.0, alpha: 0.95, lw: 2.1, glow: 10 },
+            { amp: 10, freq: 3.9, speed: -1.35, alpha: 0.6, lw: 1.5, glow: 6 },
+            { amp: 7, freq: 5.2, speed: 1.75, alpha: 0.38, lw: 1.1, glow: 3 }
+          ];
+          waves.forEach(function (w, idx) {
+            const grad = ctx.createLinearGradient(0, 0, cw, 0);
+            grad.addColorStop(0, 'rgba(255,255,255,0)');
+            grad.addColorStop(0.22, c1);
+            grad.addColorStop(0.5, c2);
+            grad.addColorStop(0.78, c1);
+            grad.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.save();
+            ctx.strokeStyle = grad;
+            ctx.globalAlpha = w.alpha;
+            ctx.lineWidth = w.lw;
+            ctx.shadowColor = idx === 0 ? c1 : c2;
+            ctx.shadowBlur = w.glow;
+            ctx.beginPath();
+            for (let x = 0; x <= cw; x += 3) {
+              const norm = x / cw;
+              const env = Math.pow(Math.sin(norm * Math.PI), 1.3);
+              const y = midY + Math.sin(norm * Math.PI * 2 * w.freq + phase * w.speed + idx) * w.amp * CALL.energy * env;
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+          });
+        } catch (e) {}
+        requestAnimationFrame(draw);
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    /* =========================================================================
+       9. BELOW-THE-FOLD INTERACTIVE SECTIONS
+       ========================================================================= */
+    function renderPlatform() {
+      const leftEl = document.getElementById('platform-left');
+      const rightEl = document.getElementById('platform-right');
+      if (!leftEl || !rightEl) return;
+
+      document.querySelectorAll('.platform-tab-btn').forEach(function (btn) {
+        const active = btn.getAttribute('data-platform-tab') === APP.platformTab;
+        btn.className = active
+          ? 'platform-tab-btn bg-[#7C3AED] text-white text-xs font-medium px-4 sm:px-5 py-2 rounded-full transition cursor-pointer shadow-sm'
+          : 'platform-tab-btn text-[#334155] hover:text-[#7C3AED] text-xs font-medium px-4 sm:px-5 py-2 rounded-full transition cursor-pointer';
+      });
+
+      if (APP.platformTab === 'voice') {
+        leftEl.innerHTML =
+          '<h3 class="font-display text-[24px] font-semibold text-[#0F172A] leading-snug">Run calling campaigns on autopilot</h3>' +
+          '<ul class="mt-4 space-y-3 text-[14px] text-[#334155]">' +
+            '<li class="flex items-start gap-2.5"><span class="mt-1.5 w-2 h-2 rounded-full bg-[#0D9488] shrink-0"></span><span>Launch individual or bulk admission outreach in minutes.</span></li>' +
+            '<li class="flex items-start gap-2.5"><span class="mt-1.5 w-2 h-2 rounded-full bg-[#0D9488] shrink-0"></span><span>Lock approved scripts, regional languages, call windows, and retry rules.</span></li>' +
+            '<li class="flex items-start gap-2.5"><span class="mt-1.5 w-2 h-2 rounded-full bg-[#0D9488] shrink-0"></span><span>Access live transcripts, audio recordings, and CRM-ready outcomes.</span></li>' +
+          '</ul>' +
+          '<button type="button" onclick="activateLiveVoiceFromNav()" class="mt-6 text-[13.5px] font-semibold text-[#7C3AED] hover:underline cursor-pointer">See it in the demo →</button>';
+
+        rightEl.innerHTML =
+          '<div class="rounded-[20px] bg-[#FAF9F6] border border-slate-900/[0.07] p-5 space-y-3">' +
+            '<div class="flex items-center justify-between pb-2.5 border-b border-slate-900/[0.07] font-mono text-[11px]"><span class="text-[#475569]">LIVE CALL QUEUE · ' + APP.domain + '</span><span class="text-[#0F766E] font-semibold">3 Active</span></div>' +
+            '<div class="flex items-center justify-between bg-white border border-slate-900/[0.07] rounded-xl p-3.5 shadow-sm"><div><div class="text-xs font-semibold text-[#0F172A]">Ananya · B.Tech CSE</div><div class="text-[11px] text-[#475569]">Speaking with AI assistant</div></div><div class="text-right font-mono"><div class="text-xs font-semibold text-[#0F172A]">1:42</div><div class="text-[10.5px] font-medium text-[#0F766E]">Interested · 82%</div></div></div>' +
+            '<div class="flex items-center justify-between bg-white border border-slate-900/[0.07] rounded-xl p-3.5 shadow-sm"><div><div class="text-xs font-semibold text-[#0F172A]">Rohan · MBA Finance</div><div class="text-[11px] text-[#475569]">Speaking with AI assistant</div></div><div class="text-right font-mono"><div class="text-xs font-semibold text-[#0F172A]">0:58</div><div class="text-[10.5px] font-medium text-[#7C3AED]">Recording</div></div></div>' +
+            '<div class="flex items-center justify-between bg-white border border-slate-900/[0.07] rounded-xl p-3.5 shadow-sm"><div><div class="text-xs font-semibold text-[#0F172A]">Kavya · B.Tech ECE</div><div class="text-[11px] text-[#475569]">Callback scheduled · 6:00 PM</div></div><span class="font-mono text-[10.5px] bg-[#F3F1EB] text-[#334155] border border-slate-900/[0.08] px-2.5 py-0.5 rounded-full">Scheduled</span></div>' +
+          '</div>';
+      } else if (APP.platformTab === 'admissions') {
+        leftEl.innerHTML =
+          '<h3 class="font-display text-[24px] font-semibold text-[#0F172A] leading-snug">Track every applicant in one pipeline</h3>' +
+          '<ul class="mt-4 space-y-3 text-[14px] text-[#334155]">' +
+            '<li class="flex items-start gap-2.5"><span class="mt-1.5 w-2 h-2 rounded-full bg-[#0D9488] shrink-0"></span><span>Auto-update lead stages after every AI or counsellor call.</span></li>' +
+            '<li class="flex items-start gap-2.5"><span class="mt-1.5 w-2 h-2 rounded-full bg-[#0D9488] shrink-0"></span><span>Flag pending documents, entrance scores, and seat confirmations.</span></li>' +
+            '<li class="flex items-start gap-2.5"><span class="mt-1.5 w-2 h-2 rounded-full bg-[#0D9488] shrink-0"></span><span>Route hot leads straight to the right department counsellor.</span></li>' +
+          '</ul>';
+
+        rightEl.innerHTML =
+          '<div class="rounded-[20px] bg-[#FAF9F6] border border-slate-900/[0.07] p-5 space-y-3">' +
+            '<div class="flex items-center justify-between pb-2.5 border-b border-slate-900/[0.07] font-mono text-[11px]"><span class="text-[#475569]">APPLICANT PIPELINE</span><span class="text-[#6D28D9] font-semibold">1,420 Applicants</span></div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+              '<div class="rounded-xl bg-white border border-slate-900/[0.07] p-3.5 shadow-sm"><div class="flex justify-between items-center"><span class="text-xs font-semibold text-[#0F172A]">Siddharth M.</span><span class="font-mono text-[10px] text-[#6D28D9] bg-[#F3F0FF] px-2 py-0.5 rounded-full">Docs Pending</span></div><p class="text-[11px] text-[#475569] mt-1.5">B.Tech AI &amp; DS · KCET Verified</p></div>' +
+              '<div class="rounded-xl bg-white border border-slate-900/[0.07] p-3.5 shadow-sm"><div class="flex justify-between items-center"><span class="text-xs font-semibold text-[#0F172A]">Meghana R.</span><span class="font-mono text-[10px] text-[#0F766E] bg-[#F0FDFA] px-2 py-0.5 rounded-full">Seat Offered</span></div><p class="text-[11px] text-[#475569] mt-1.5">MBA Finance · Fee Link Sent</p></div>' +
+              '<div class="sm:col-span-2 rounded-xl bg-white border border-slate-900/[0.07] p-3.5 shadow-sm flex items-center justify-between"><div><div class="text-xs font-semibold text-[#0F172A]">Karthikeya V. · B.Tech ECE</div><div class="text-[11px] text-[#475569]">AI verified 84% PCM · Campus tour booked Friday 11 AM</div></div><span class="font-mono text-[10px] font-semibold bg-[#0F172A] text-white px-2.5 py-1 rounded-full shrink-0">Hot Lead</span></div>' +
+            '</div>' +
+          '</div>';
+      } else {
+        leftEl.innerHTML =
+          '<h3 class="font-display text-[24px] font-semibold text-[#0F172A] leading-snug">Turn website visitors into live conversations</h3>' +
+          '<ul class="mt-4 space-y-3 text-[14px] text-[#334155]">' +
+            '<li class="flex items-start gap-2.5"><span class="mt-1.5 w-2 h-2 rounded-full bg-[#0D9488] shrink-0"></span><span>Sync ' + APP.domain + ' once—no manual FAQ uploads required.</span></li>' +
+            '<li class="flex items-start gap-2.5"><span class="mt-1.5 w-2 h-2 rounded-full bg-[#0D9488] shrink-0"></span><span>Answer 24/7 course, hostel, and fee queries via voice or chat.</span></li>' +
+            '<li class="flex items-start gap-2.5"><span class="mt-1.5 w-2 h-2 rounded-full bg-[#0D9488] shrink-0"></span><span>Trigger instant AI callbacks for visitors who leave their number.</span></li>' +
+          '</ul>';
+
+        rightEl.innerHTML =
+          '<div class="rounded-[20px] bg-[#FAF9F6] border border-slate-900/[0.07] p-5 space-y-3">' +
+            '<div class="flex items-center justify-between pb-2.5 border-b border-slate-900/[0.07] font-mono text-[11px]"><span class="font-semibold text-[#0F172A]">' + APP.domain + '</span><span class="text-[#0F766E] font-semibold">● ' + APP.pagesCount + ' Pages Verified</span></div>' +
+            '<div class="grid grid-cols-3 gap-2.5 text-center font-mono">' +
+              '<div class="rounded-xl bg-white border border-slate-900/[0.07] p-3"><div class="text-lg text-[#0F172A] font-semibold">' + APP.coursesCount + '</div><div class="text-[10px] text-[#475569]">Courses</div></div>' +
+              '<div class="rounded-xl bg-white border border-slate-900/[0.07] p-3"><div class="text-lg text-[#0D9488] font-semibold">100%</div><div class="text-[10px] text-[#475569]">Verified</div></div>' +
+              '<div class="rounded-xl bg-white border border-slate-900/[0.07] p-3"><div class="text-lg text-[#7C3AED] font-semibold">12s</div><div class="text-[10px] text-[#475569]">Avg Callback</div></div>' +
+            '</div>' +
+            '<div class="rounded-xl bg-[#F0FDFA] border border-[#99F6E4] p-3 text-xs text-[#0F766E] font-medium">Last auto-sync: 8 mins ago · Fee structure &amp; hostel brochure verified.</div>' +
+          '</div>';
+      }
+    }
+
+    /* WebConnect Interactive Floating Widget */
+    function resetWebConnectMessages() {
+      APP.wcMessages = [
+        { role: 'ai', text: 'Hi! Ask me about courses, fees, hostel, or deadlines synced from ' + APP.domain + '.' }
+      ];
+      renderWebConnectWidget();
+    }
+
+    function answerWebConnectQuery(q) {
+      const lower = q.toLowerCase();
+      let reply = 'Verified from ' + APP.domain + ': B.Tech, BCA & MBA 2026 applications are open until 30 June. Merit scholarships up to 50% are available.';
+      if (lower.indexOf('fee') !== -1 || lower.indexOf('hostel') !== -1) {
+        reply = 'Verified from ' + APP.domain + ': B.Tech tuition is ₹1.45L/yr. Twin-sharing hostels are ₹88,000 (non-AC) or ₹1.15L (AC) with mess.';
+      } else if (lower.indexOf('eligib') !== -1 || lower.indexOf('cut') !== -1 || lower.indexOf('course') !== -1) {
+        reply = 'Verified from ' + APP.domain + ': B.Tech requires 60% in Class 12th PCM (or valid JEE/KCET/EAPCET rank). MBA requires 55% in graduation.';
+      } else if (lower.indexOf('date') !== -1 || lower.indexOf('dead') !== -1 || lower.indexOf('last') !== -1) {
+        reply = 'Verified from ' + APP.domain + ': Early Bird intake closes 30 June 2026; campus counseling begins 8 July.';
+      }
+      APP.wcMessages.push({ role: 'user', text: q });
+      APP.wcMessages.push({ role: 'ai', text: reply });
+      if (APP.wcMessages.length > 6) APP.wcMessages = APP.wcMessages.slice(-6);
+      renderWebConnectWidget();
+    }
+
+    function renderWebConnectWidget() {
+      const body = document.getElementById('wc-widget-body');
+      if (!body) return;
+
+      document.querySelectorAll('.wc-mode-btn').forEach(function (btn) {
+        const active = btn.getAttribute('data-wc-mode') === APP.wcMode;
+        btn.className = active
+          ? 'wc-mode-btn px-2 py-0.5 rounded-full bg-[#7C3AED] text-white font-medium transition cursor-pointer whitespace-nowrap'
+          : 'wc-mode-btn px-2 py-0.5 rounded-full text-[#334155] hover:text-[#7C3AED] transition cursor-pointer whitespace-nowrap';
+      });
+
+      if (APP.wcMode === 'talk') {
+        body.innerHTML =
+          '<div class="anim-fade space-y-3 py-3 text-center">' +
+            '<div class="w-12 h-12 mx-auto rounded-full bg-[#F3F0FF] border border-[#DDD6FE] flex items-center justify-center text-lg">🎙️</div>' +
+            '<div><div class="text-xs font-semibold text-[#0F172A]">Speak with ' + APP.domain + ' AI</div><p class="text-[11.5px] text-[#475569] mt-1">Live AI admissions assistant in 6 Indian languages.</p></div>' +
+            '<button type="button" onclick="activateLiveVoiceFromNav()" class="w-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-semibold py-2.5 rounded-full transition cursor-pointer shadow-sm">Talk Now — Launch Voice Demo</button>' +
+          '</div>';
+      } else if (APP.wcMode === 'callback') {
+        body.innerHTML =
+          '<form id="wc-callback-form" class="anim-fade space-y-2.5 py-1">' +
+            '<div class="text-xs font-semibold text-[#0F172A]">Request an instant AI callback</div>' +
+            '<input id="wc-phone-input" required type="tel" pattern="[+0-9\\s-]{10,16}" placeholder="+91 98765 43210" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3 py-2 text-xs font-mono text-[#0F172A] placeholder-[#94A3B8] focus:outline-none" />' +
+            '<select class="w-full bg-[#FAF9F6] border border-slate-900/12 rounded-xl px-3 py-2 text-xs text-[#0F172A] focus:outline-none"><option>English</option><option>हिन्दी (Hindi)</option><option>తెలుగు (Telugu)</option><option>தமிழ் (Tamil)</option><option>ಕನ್ನಡ (Kannada)</option><option>मराठी (Marathi)</option></select>' +
+            '<button type="submit" class="w-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold py-2.5 rounded-full transition cursor-pointer">Call me later / now</button>' +
+          '</form>';
+        const cbForm = document.getElementById('wc-callback-form');
+        if (cbForm) {
+          cbForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const phone = document.getElementById('wc-phone-input');
+            const num = phone && phone.value.trim() ? phone.value.trim() : '+91 number';
+            cbForm.reset();
+            showToast('Instant AI callback queued for ' + num + ' via ' + APP.domain);
+          });
+        }
+      } else {
+        body.innerHTML =
+          '<div class="anim-fade flex flex-col gap-2">' +
+            '<div class="space-y-1.5 max-h-[116px] overflow-y-auto pr-1">' +
+              APP.wcMessages.map(function (m) {
+                return m.role === 'ai'
+                  ? '<div class="rounded-xl rounded-tl-sm bg-[#F3F0FF] border border-[#DDD6FE] px-2.5 py-1.5 text-[11px] text-[#0F172A] leading-snug">' + m.text + '</div>'
+                  : '<div class="rounded-xl rounded-tr-sm bg-[#0F172A] px-2.5 py-1.5 text-[11px] text-white ml-6 text-right leading-snug">' + m.text + '</div>';
+              }).join('') +
+            '</div>' +
+            '<div class="flex flex-wrap gap-1">' +
+              '<button type="button" data-wc-q="Courses &amp; eligibility?" class="wc-q-btn text-[10px] font-medium bg-[#F3F1EB] hover:bg-[#EDE9FE] hover:text-[#6D28D9] border border-slate-900/[0.07] px-2 py-0.5 rounded-full text-[#334155] cursor-pointer">Courses</button>' +
+              '<button type="button" data-wc-q="Fees &amp; hostel?" class="wc-q-btn text-[10px] font-medium bg-[#F3F1EB] hover:bg-[#EDE9FE] hover:text-[#6D28D9] border border-slate-900/[0.07] px-2 py-0.5 rounded-full text-[#334155] cursor-pointer">Fees &amp; Hostel</button>' +
+              '<button type="button" data-wc-q="Application deadlines?" class="wc-q-btn text-[10px] font-medium bg-[#F3F1EB] hover:bg-[#EDE9FE] hover:text-[#6D28D9] border border-slate-900/[0.07] px-2 py-0.5 rounded-full text-[#334155] cursor-pointer">Deadlines</button>' +
+            '</div>' +
+            '<form id="wc-chat-form" class="flex gap-1.5">' +
+              '<input id="wc-chat-input" type="text" placeholder="Ask about ' + APP.domain + '..." class="flex-1 bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-full px-3 py-1.5 text-[11px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none" />' +
+              '<button type="submit" class="bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[11px] font-medium px-3.5 py-1.5 rounded-full cursor-pointer">Send</button>' +
+            '</form>' +
+          '</div>';
+
+        body.querySelectorAll('.wc-q-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            answerWebConnectQuery(b.getAttribute('data-wc-q'));
+          });
+        });
+        const chatForm = document.getElementById('wc-chat-form');
+        if (chatForm) {
+          chatForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const inp = document.getElementById('wc-chat-input');
+            if (inp && inp.value.trim()) answerWebConnectQuery(inp.value.trim());
+          });
+        }
+      }
+    }
+
+    /* Interactive 8-Stage Horizontal Admission Pipeline */
+    function renderPipeline() {
+      const track = document.getElementById('pipeline-track');
+      const summary = document.getElementById('pipeline-stage-summary');
+      if (!track) return;
+
+      const activeStage = PIPELINE_STAGES[APP.pipelineIdx];
+      if (summary && activeStage) {
+        summary.textContent = activeStage.name + ': ' + activeStage.count.toLocaleString('en-IN') + ' applicants (' + APP.domain + ')';
+      }
+
+      track.innerHTML = PIPELINE_STAGES.map(function (st, idx) {
+        const active = idx === APP.pipelineIdx;
+        const arrow = idx < PIPELINE_STAGES.length - 1 ? '<span class="text-[#0D9488]/60 text-xs shrink-0">→</span>' : '';
+        return (
+          '<button type="button" data-pipe-idx="' + idx + '" class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-full border text-xs font-medium transition cursor-pointer ' +
+          (active
+            ? 'bg-[#0F172A] border-[#0F172A] text-white shadow-sm'
+            : 'bg-[#FAF9F6] border-slate-900/10 text-[#334155] hover:border-[#7C3AED]/45 hover:text-[#6D28D9]') +
+          '"><span>' + st.name + '</span><span class="font-mono text-[10.5px] px-1.5 py-0.5 rounded-full ' +
+          (active ? 'bg-[#14B8A6]/25 text-[#5EEAD4]' : 'bg-[#F0FDFA] text-[#0F766E]') + '">' + st.count.toLocaleString('en-IN') + '</span></button>' + arrow
+        );
+      }).join('');
+
+      track.querySelectorAll('[data-pipe-idx]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          APP.pipelineIdx = Number(b.getAttribute('data-pipe-idx'));
+          renderPipeline();
+        });
+      });
+    }
+
+    /* Who It's For — 4-Pill Role Switcher */
+    const ROLE_DATA = {
+      officers: {
+        label: 'Admission Officers',
+        summary: 'Stop chasing cold lists manually. See who to call, what was discussed, and which documents are missing.',
+        bullets: ['AI-handled first-touch calls', 'Automated follow-up alerts', 'Document checklist tracking']
+      },
+      heads: {
+        label: 'Admissions Heads',
+        summary: 'Monitor course-wise conversion, campaign ROI, and team output from one unified dashboard.',
+        bullets: ['Script & campaign approvals', 'Real-time conversion analytics', 'One-click CSV & PDF exports']
+      },
+      counsellors: {
+        label: 'Counsellors & Telecallers',
+        summary: 'Pick up warm, qualified leads with full call context so students never repeat themselves.',
+        bullets: ['Instant call summaries', 'Smart callback scheduling', 'Shared lead notes']
+      },
+      management: {
+        label: 'College Management',
+        summary: 'Get transparent campus-wide visibility without touching live day-to-day operations.',
+        bullets: ['Read-only executive view', 'Full activity audit logs', 'Multi-campus data isolation']
+      }
+    };
+
+    function renderRoleSwitcher() {
+      const row = document.getElementById('role-pill-row');
+      const panel = document.getElementById('role-detail-panel');
+      if (!row || !panel) return;
+
+      row.innerHTML = Object.keys(ROLE_DATA).map(function (k) {
+        const active = k === APP.roleKey;
+        return (
+          '<button type="button" data-role-key="' + k + '" class="text-[13px] font-medium px-5 py-2.5 rounded-full border transition cursor-pointer ' +
+          (active
+            ? 'bg-[#7C3AED] border-[#7C3AED] text-white shadow-md shadow-violet-600/20'
+            : 'bg-white border-slate-900/10 text-[#334155] hover:border-[#7C3AED]/40 hover:text-[#6D28D9]') +
+          '">' + ROLE_DATA[k].label + '</button>'
+        );
+      }).join('');
+
+      row.querySelectorAll('[data-role-key]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          APP.roleKey = b.getAttribute('data-role-key');
+          renderRoleSwitcher();
+        });
+      });
+
+      const cur = ROLE_DATA[APP.roleKey];
+      panel.innerHTML =
+        '<div class="anim-fade grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">' +
+          '<div class="lg:col-span-7">' +
+            '<span class="font-mono text-xs uppercase tracking-wider font-semibold text-[#0F766E]">' + cur.label + '</span>' +
+            '<p class="mt-2.5 font-display text-[20px] lg:text-[23px] font-medium text-[#0F172A] leading-snug">' + cur.summary + '</p>' +
+          '</div>' +
+          '<div class="lg:col-span-5 space-y-2.5">' +
+            cur.bullets.map(function (item) {
+              return '<div class="flex items-center gap-2.5 bg-[#FAF9F6] border border-slate-900/[0.08] rounded-xl px-4 py-2.5 text-[13.5px] font-medium text-[#0F172A]"><span class="text-[#0D9488] font-bold">✓</span><span>' + item + '</span></div>';
+            }).join('') +
+          '</div>' +
+        '</div>';
+    }
+
+    /* =========================================================================
+       10. BOOTSTRAP EVERYTHING SAFELY ON DOMCONTENTLOADED
+       ========================================================================= */
+    function initApp() {
+      try {
+        mountAllBrandLogos();
+        renderLanguagePillsAll();
+        renderConstellationBar();
+        updateConstellationBadges();
+        renderPlatform();
+        resetWebConnectMessages();
+        renderPipeline();
+        renderRoleSwitcher();
+        initVoiceCanvas();
+        syncFloatingScrollNav();
+        requestAnimationFrame(animateConstellationPackets);
+
+        window.addEventListener('scroll', syncFloatingScrollNav, { passive: true });
+
+        // Constellation node & command tab clicks
+        document.querySelectorAll('[data-node]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            APP.constNode = btn.getAttribute('data-node');
+            spawnPacket(['ca', 'ae'], 'teal', 0.02, 0);
+            renderConstellationBar();
+          });
+        });
+        document.querySelectorAll('.cmd-tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            APP.constNode = btn.getAttribute('data-cmd-tab');
+            spawnPacket(['ca', 'ae'], 'teal', 0.02, 0);
+            renderConstellationBar();
+          });
+        });
+
+        // Live OS Auto-Flow toggle
+        const osBtn = document.getElementById('live-os-toggle');
+        const osDot = document.getElementById('live-os-dot');
+        const osLbl = document.getElementById('live-os-label');
+        if (osBtn) {
+          osBtn.addEventListener('click', function () {
+            APP.autoFlow = !APP.autoFlow;
+            osBtn.setAttribute('aria-checked', String(APP.autoFlow));
+            if (APP.autoFlow) {
+              osBtn.className = 'inline-flex items-center gap-1.5 font-mono text-[11px] font-medium px-3 py-1 rounded-full border bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] transition cursor-pointer shrink-0';
+              if (osDot) osDot.className = 'w-1.5 h-1.5 rounded-full bg-[#14B8A6] animate-pulse';
+              if (osLbl) osLbl.textContent = 'Live OS';
+              spawnPacket(['ca', 'ae'], 'teal', 0.02, 0);
+            } else {
+              osBtn.className = 'inline-flex items-center gap-1.5 font-mono text-[11px] font-medium px-3 py-1 rounded-full border bg-white border-slate-900/12 text-[#475569] transition cursor-pointer shrink-0';
+              if (osDot) osDot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
+              if (osLbl) osLbl.textContent = 'Paused';
+            }
+          });
+        }
+
+        // Ambient Auto-Flow packet loop
+        let pulseTick = 0;
+        setInterval(function () {
+          if (!APP.autoFlow) return;
+          pulseTick = (pulseTick + 1) % 3;
+          if (pulseTick === 0) spawnPacket(['ca', 'ae'], 'teal', 0.015, 0);
+          else if (pulseTick === 1) spawnPacket(['ct', 'te'], 'violet', 0.015, 0);
+          else spawnPacket(['ca', 'ae'], 'emerald', 0.016, 0);
+        }, 2600);
+        spawnPacket(['ca', 'ae'], 'teal', 0.016, 250);
+        spawnPacket(['ct', 'te'], 'violet', 0.016, 750);
+
+        // Live Call controls
+        const soundBtn = document.getElementById('sound-toggle-btn');
+        if (soundBtn) {
+          soundBtn.addEventListener('click', function () {
+            CALL.soundOn = !CALL.soundOn;
+            updateCallCardUI();
+            if (CALL.soundOn) {
+              playMicroChime([523.25, 659.25]);
+              CALL.isPlaying = true;
+              startCallTurn(CALL.turnIdx);
+              showToast('Live AI Voice audio ON (' + LANG_SCENARIOS[APP.langIdx].full + ')');
+            } else {
+              stopSpeechSafe();
+              showToast('Audio muted (live captions stay active)');
+            }
+          });
+        }
+
+        const playPauseBtn = document.getElementById('play-pause-btn');
+        if (playPauseBtn) {
+          playPauseBtn.addEventListener('click', function () {
+            CALL.isPlaying = !CALL.isPlaying;
+            if (!CALL.isPlaying) {
+              clearCallTimers();
+              stopSpeechSafe();
+              updateCallCardUI();
+            } else {
+              startCallTurn(CALL.turnIdx);
+            }
+          });
+        }
+
+        document.querySelectorAll('.interrupt-chip').forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            triggerBargeIn(chip.getAttribute('data-interrupt'));
+          });
+        });
+
+        // Live call ticking timer
+        setInterval(function () {
+          if (!CALL.isPlaying) return;
+          CALL.seconds += 1;
+          const m = Math.floor(CALL.seconds / 60);
+          const s = String(CALL.seconds % 60).padStart(2, '0');
+          const el = document.getElementById('call-timer');
+          if (el) el.textContent = m + ':' + s;
+        }, 1000);
+
+        startCallTurn(0);
+
+        // Platform tabs
+        document.querySelectorAll('.platform-tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            APP.platformTab = btn.getAttribute('data-platform-tab');
+            renderPlatform();
+          });
+        });
+
+        // WebConnect widget mode tabs
+        document.querySelectorAll('.wc-mode-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            APP.wcMode = btn.getAttribute('data-wc-mode');
+            renderWebConnectWidget();
+          });
+        });
+
+        // FAQ single-open accordion
+        document.querySelectorAll('.faq-trigger').forEach(function (trigger) {
+          trigger.addEventListener('click', function () {
+            const item = trigger.closest('.faq-item');
+            if (!item) return;
+            const wasOpen = item.classList.contains('open');
+            document.querySelectorAll('.faq-item').forEach(function (x) { x.classList.remove('open'); });
+            if (!wasOpen) item.classList.add('open');
+          });
+        });
+
+        // Book a Demo form handler
+        const demoForm = null; // handled by /admivoice-live.js (real Bolna call)
+        if (demoForm) {
+          demoForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const collegeEl = document.getElementById('demo-college');
+            const name = collegeEl && collegeEl.value.trim() ? collegeEl.value.trim() : APP.domain;
+            demoForm.reset();
+            const siteInput = document.getElementById('demo-website');
+            if (siteInput) siteInput.value = 'www.' + APP.domain;
+            showToast('Demo booked for ' + name + '! We will configure your live agent within 24 hours.');
+          });
+        }
+
+        // Internships modal form + backdrop close
+        const internForm = document.getElementById('internship-apply-form');
+        if (internForm) {
+          internForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            internForm.reset();
+            closeInternshipsModal();
+            showToast('Internship application received! We will reach out by email.');
+          });
+        }
+        const internModal = document.getElementById('internships-modal');
+        if (internModal) {
+          internModal.addEventListener('click', function (e) {
+            if (e.target === internModal) closeInternshipsModal();
+          });
+        }
+
+        // Warm up Web Speech voices safely
+        try {
+          if ('speechSynthesis' in window && window.speechSynthesis) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = function () {
+              try { window.speechSynthesis.getVoices(); } catch (e) {}
+            };
+          }
+        } catch (e) {}
+      } catch (err) {
+        console.error('Admivoice init error:', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+  <script src="/admivoice-live.js"></script>
+</body>
+</html>

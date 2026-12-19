@@ -1,0 +1,44 @@
+# Live Bolna resources (AdmiVoice)
+
+| What | ID / value |
+|---|---|
+| Agent: AdmiVoice - Admissions Outreach | `f4ff4407-00b6-4a5f-bf70-50b2894b93b5` |
+| Extraction category: Admissions_Outcome (gpt-4.1-mini, skips voicemail) | `4cf52b24-27b0-4612-8aae-6906b53dc8ff` |
+| Phone numbers | none yet (trial uses Bolna shared +91 number; only OTP-verified numbers can be called) |
+
+## Agent config (as created 2026-12-19)
+- Languages: en (default) + hi, switching = requested_or_auto_detected
+- STT: sarvam saaras:v4 (8 kHz linear16, endpointing 500 ms) · TTS: sarvam bulbul:v4-flash, voice Ritu (Edtech) `ritu_en_edtech` / `ritu_hi_edtech`
+- LLM: openai gpt-4.1-mini, temp 0.2, max_tokens 150
+- Variables: `{{student_name}}`, `{{course}}` (pass via user_data / CSV columns; `agent_language` picks start language)
+- Calls only 09:00–20:00 recipient time; max 300 s; hangs up after 15 s silence; "still there?" after 12 s; voicemail detection on
+- Source of truth for prompts: `agents/prompts/*.md`, full payload shape: `agents/admissions-outreach.agent.json`
+
+## Dispositions (12) in Admissions_Outcome
+call_outcome, pipeline_stage, interest_score, course_interest, class12_percentage, eligibility,
+whatsapp_link_accepted, campus_visit, callback_time, unanswered_questions, preferred_language, sentiment
+
+## Updating the agent
+The MCP `update_agent` only patches top-level fields (name, welcome message, prompts, webhook). It **silently ignores** `tasks`
+(transcriber, LLM, synthesizer, task_config, multilingual_config). For those, edit `agents/admissions-outreach.agent.json`
+and/or `agents/prompts/*.md`, then run:
+
+    python3 -I scripts/push_agent.py . f4ff4407-00b6-4a5f-bf70-50b2894b93b5 --dry-run   # check
+    python3 -I scripts/push_agent.py . f4ff4407-00b6-4a5f-bf70-50b2894b93b5             # PUT /v2/agent
+
+(Reads the Bolna key from ~/.claude.json; dispositions are not affected by the PUT.)
+
+## Change log
+- 2026-12-19 v1 created. First test call: ASR returned speech 23 s late (transcriber sampling_rate was 16000 on 8 kHz Plivo audio).
+- 2026-12-19 fix: sampling_rate 8000, endpointing 250→500, user-online check 8→12 s.
+
+## Demo web app (app/)
+- `cd app && npm start` → http://localhost:3000 (form → real call → live status → transcript/outcome), /dashboard for leads.
+- `.env` holds BOLNA_API_KEY + BOLNA_AGENT_ID (+ optional ADMIN_TOKEN), chmod 600, gitignored.
+- Stateless: leads/dashboard come from Bolna's `/v2/agent/{id}/executions`, so it deploys to Vercel as-is (root dir `app`).
+
+## Change log (cont.)
+- 2026-12-19: Test call 2 (90f0e45e…, 144 s): hearing fixed — ASR end→user end 100–325 ms (was 23 s), LLM TTFT ~0.4 s.
+  Prompt fixes pushed: no course re-confirmation, one question per turn, accept short yes/okay, <25 words/turn,
+  short recap, link promise reworded ("admissions team will send it on WhatsApp shortly").
+- 2026-12-19: Built app/ (website + live demo form + dashboard), zero dependencies.

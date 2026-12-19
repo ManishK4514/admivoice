@@ -1,0 +1,234 @@
+// Shared logic for the AdmiVoice demo — used by Vercel functions (api/*.js) and the local server (server.js).
+// Stateless: Bolna's execution history is the source of truth for leads, so it runs on serverless hosts.
+import { Readable } from "node:stream";
+
+const COURSES = ["B.Tech CSE", "B.Tech AI and Data Science", "B.Tech ECE", "B.Tech ISE", "BCA", "MBA", "MBA Finance"];
+const LANGUAGES = { en: "English", hi: "Hindi" };
+const TERMINAL = new Set(["completed", "failed", "error", "no-answer", "busy", "canceled", "cancelled", "stopped", "balance-low"]);
+const CALL_START_HOUR = 9, CALL_END_HOUR = 20; // IST — must match the agent's calling_guardrails
+const NUMBER_COOLDOWN_MS = 2 * 60_000;
+
+const cfg = () => ({
+  key: process.env.BOLNA_API_KEY,
+  agentId: process.env.BOLNA_AGENT_ID,
+  adminToken: process.env.ADMIN_TOKEN || "",
+});
+
+// ---- http helpers (plain Node res, works on Vercel and locally) ----------
+function json(res, status, body) {
+  res.statusCode = status;
+  res.setHeader("Content-Type", "application/json");
+  res.setHeader("Cache-Control", "no-store");
+  res.end(JSON.stringify(body));
+}
+
+async function readJson(req) {
+  if (req.body && typeof req.body === "object") return req.body;
+  if (typeof req.body === "string") return JSON.parse(req.body || "{}");
+  let size = 0; const chunks = [];
+  for await (const c of req) { size += c.length; if (size > 20_000) throw new Error("too large"); chunks.push(c); }
+  return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+}
+
+function queryParam(req, name) {
+  if (req.query && req.query[name] != null) return String(req.query[name]);
+  return new URL(req.url, "http://x").searchParams.get(name);
+}
+
+function clientIp(req) {
+  const xf = req.headers["x-forwarded-for"];
+  return (typeof xf === "string" && xf.split(",")[0].trim()) || req.socket?.remoteAddress || "unknown";
+}
+
+function ensureConfig(res) {
+  const { key, agentId } = cfg();
+  if (!key || !agentId) { json(res, 500, { error: "Server is missing BOLNA_API_KEY / BOLNA_AGENT_ID." }); return false; }
+  return true;
+}
+
+// ---- domain helpers -----------------------------------------------------
+export function normalizeIndianPhone(raw) {
+  let d = String(raw || "").replace(/[^\d]/g, "");
+  if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
+  else if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
+  return /^[6-9]\d{9}$/.test(d) ? `+91${d}` : null;
+}
+
+export function istHour() {
+  return Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", hour12: false }).format(new Date()));
+}
+
+const clean = (v, max = 200) => String(v ?? "").trim().slice(0, max);
+const maskPhone = (p) => (p ? String(p).slice(0, 5) + "•••••" + String(p).slice(-3) : "");
+const isUuid = (s) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s || "");
+
+async function bolna(path, init = {}) {
+  const r = await fetch(`https://api.bolna.ai${path}`, {
+    ...init,
+    headers: { Authorization: `Bearer ${cfg().key}`, "Content-Type": "application/json", ...(init.headers || {}) },
+  });
+  const text = await r.text();
+  let data; try { data = JSON.parse(text); } catch { data = { raw: text }; }
+  return { ok: r.ok, status: r.status, data };
+}
+
+// best-effort per-instance limiter (serverless instances don't share memory; the per-number check below is global)
+const hits = new Map();
+function limited(key, max, windowMs) {
+  const now = Date.now();
+  const arr = (hits.get(key) || []).filter((t) => now - t < windowMs);
+  const over = arr.length >= max;
+  if (!over) arr.push(now);
+  hits.set(key, arr);
+  return over;
+}
+
+export function parseTranscript(t) {
+  if (!t || typeof t !== "string") return [];
+  const out = [];
+  for (const line of t.split("\n")) {
+    const m = line.match(/^(assistant|user):\s*(.*)$/);
+    if (m) out.push({ role: m[1] === "assistant" ? "agent" : "user", text: m[2].trim() });
+    else if (out.length && line.trim()) out[out.length - 1].text += " " + line.trim();
+  }
+  return out.filter((x) => x.text);
+}
+
+export function flattenExtracted(ed) {
+  const out = {};
+  if (!ed || typeof ed !== "object") return out;
+  for (const cat of Object.values(ed)) {
+    if (!cat || typeof cat !== "object") continue;
+    for (const [k, v] of Object.entries(cat)) {
+      if (!v || typeof v !== "object") continue;
+      const val = v.objective ?? v.subjective;
+      out[k] = val === "" ? null : val;
+    }
+  }
+  return out;
+}
+
+function toLead(e) {
+  const rd = e.context_details?.recipient_data || {};
+  return {
+    execution_id: e.id,
+    created_at: e.created_at,
+    name: rd.student_name || "—",
+    course: rd.course || "",
+    language: rd.agent_language || "en",
+    phone: maskPhone(e.user_number || e.context_details?.recipient_phone_number),
+    status: e.status,
+    duration: e.conversation_duration ?? null,
+    termination_reason: e.termination_reason || null,
+    outcome: flattenExtracted(e.extracted_data),
+    error: e.error_message || null,
+  };
+}
+
+// ---- handlers -----------------------------------------------------------
+export async function handleDemoCall(req, res) {
+  if (req.method !== "POST") return json(res, 405, { error: "Method not allowed" });
+  if (!ensureConfig(res)) return;
+  let b;
+  try { b = await readJson(req); } catch { return json(res, 400, { error: "Invalid request." }); }
+
+  const name = clean(b.name, 80);
+  const phone = normalizeIndianPhone(b.phone);
+  const course = COURSES.includes(b.course) ? b.course : null;
+  const language = Object.hasOwn(LANGUAGES, b.language) ? b.language : "en";
+
+  if (!name) return json(res, 400, { error: "Please enter your name." });
+  if (!phone) return json(res, 400, { error: "Please enter a valid Indian mobile number (10 digits, starting 6–9)." });
+  if (!course) return json(res, 400, { error: "Please choose a course for the demo call." });
+
+  const h = istHour();
+  if (h < CALL_START_HOUR || h >= CALL_END_HOUR)
+    return json(res, 400, { error: `Live demo calls run between ${CALL_START_HOUR}:00 and ${CALL_END_HOUR}:00 IST. Please try again then.` });
+
+  if (limited(`ip:${clientIp(req)}`, 5, 10 * 60_000))
+    return json(res, 429, { error: "Too many demo calls from this device. Please wait a few minutes." });
+
+  // global per-number cooldown, checked against Bolna's own call history
+  const recent = await bolna(`/v2/agent/${cfg().agentId}/executions?page_size=20&page_number=1`);
+  if (recent.ok && Array.isArray(recent.data?.data)) {
+    const now = Date.now();
+    const clash = recent.data.data.some((e) =>
+      (e.user_number === phone || e.context_details?.recipient_phone_number === phone) &&
+      now - new Date(e.created_at).getTime() < NUMBER_COOLDOWN_MS);
+    if (clash) return json(res, 429, { error: "We just called this number. Please wait two minutes before trying again." });
+  }
+
+  const r = await bolna("/call", {
+    method: "POST",
+    body: JSON.stringify({
+      agent_id: cfg().agentId,
+      recipient_phone_number: phone,
+      user_data: { student_name: name.split(/\s+/)[0], course, agent_language: language },
+    }),
+  });
+
+  if (!r.ok || !r.data?.execution_id) {
+    const msg = r.data?.message || r.data?.error || r.data?.detail || r.data?.raw || `Bolna returned HTTP ${r.status}`;
+    const text = typeof msg === "string" ? msg : JSON.stringify(msg);
+    console.warn(`[demo-call] failed for ${maskPhone(phone)}: ${text}`);
+    return json(res, 502, { error: `Could not place the call: ${text}` });
+  }
+
+  console.log(`[demo-call] queued ${r.data.execution_id} → ${maskPhone(phone)} (${course}, ${language}) college="${clean(b.college, 120)}" interest="${clean(b.interest, 60)}"`);
+  return json(res, 200, { execution_id: r.data.execution_id, status: r.data.status || "queued" });
+}
+
+async function fetchOwnExecution(id) {
+  if (!isUuid(id)) return null;
+  const r = await bolna(`/executions/${id}`);
+  if (!r.ok || r.data?.agent_id !== cfg().agentId) return null; // only this agent's calls
+  return r.data;
+}
+
+export async function handleCallStatus(req, res) {
+  if (!ensureConfig(res)) return;
+  const d = await fetchOwnExecution(queryParam(req, "id"));
+  if (!d) return json(res, 404, { error: "Unknown call." });
+  const outcome = flattenExtracted(d.extracted_data);
+  const done = TERMINAL.has(d.status);
+  return json(res, 200, {
+    status: d.status,
+    done,
+    results_ready: done && (Object.keys(outcome).length > 0 || d.status !== "completed"),
+    duration: d.conversation_duration ?? null,
+    termination_reason: d.termination_reason || null,
+    transcript: parseTranscript(d.transcript),
+    outcome,
+    has_recording: Boolean(d.telephony_data?.recording_url),
+    lead: toLead(d),
+  });
+}
+
+export async function handleRecording(req, res) {
+  if (!ensureConfig(res)) return;
+  const d = await fetchOwnExecution(queryParam(req, "id"));
+  const url = d?.telephony_data?.recording_url;
+  if (!url) return json(res, 404, { error: "No recording yet." });
+  const r = await fetch(url, { headers: { Authorization: `Bearer ${cfg().key}` } });
+  if (!r.ok || !r.body) return json(res, 502, { error: "Recording unavailable." });
+  res.statusCode = 200;
+  res.setHeader("Content-Type", r.headers.get("content-type") || "audio/mpeg");
+  res.setHeader("Cache-Control", "private, max-age=3600");
+  Readable.fromWeb(r.body).pipe(res);
+}
+
+export async function handleLeads(req, res) {
+  if (!ensureConfig(res)) return;
+  const { adminToken } = cfg();
+  if (adminToken && queryParam(req, "token") !== adminToken && req.headers["x-admin-token"] !== adminToken)
+    return json(res, 401, { error: "Unauthorized" });
+  const r = await bolna(`/v2/agent/${cfg().agentId}/executions?page_size=50&page_number=1`);
+  if (!r.ok) return json(res, 502, { error: "Could not load leads from Bolna." });
+  const leads = (r.data?.data || []).map(toLead).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  return json(res, 200, { leads, total: r.data?.total ?? leads.length });
+}
+
+export async function handleHealth(_req, res) {
+  const { key, agentId, adminToken } = cfg();
+  return json(res, 200, { ok: Boolean(key && agentId), agent_configured: Boolean(agentId), dashboard_protected: Boolean(adminToken), ist_hour: istHour() });
+}
