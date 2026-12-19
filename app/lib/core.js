@@ -7,7 +7,8 @@ const DEFAULT_COURSE = "B.Tech AI and Data Science";
 const LANGUAGES = { en: "English", hi: "Hindi" };
 const TERMINAL = new Set(["completed", "failed", "error", "no-answer", "busy", "canceled", "cancelled", "stopped", "balance-low"]);
 const CALL_START_HOUR = 9, CALL_END_HOUR = 20; // IST — must match the agent's calling_guardrails
-const NUMBER_COOLDOWN_MS = 2 * 60_000;
+const ACTIVE = new Set(["queued", "scheduled", "initiated", "ringing", "in-progress"]); // call still live
+const STALE_MS = 10 * 60_000; // ignore records stuck in a live status for longer than this
 
 const cfg = () => ({
   key: process.env.BOLNA_API_KEY,
@@ -145,17 +146,14 @@ export async function handleDemoCall(req, res) {
   if (h < CALL_START_HOUR || h >= CALL_END_HOUR)
     return json(res, 400, { error: `Live demo calls run between ${CALL_START_HOUR}:00 and ${CALL_END_HOUR}:00 IST. Please try again then.` });
 
-  if (limited(`ip:${clientIp(req)}`, 5, 10 * 60_000))
-    return json(res, 429, { error: "Too many demo calls from this device. Please wait a few minutes." });
-
-  // global per-number cooldown, checked against Bolna's own call history
+  // one live call per number: block only while a previous call to it is still queued/ringing/in progress
   const recent = await bolna(`/v2/agent/${cfg().agentId}/executions?page_size=20&page_number=1`);
   if (recent.ok && Array.isArray(recent.data?.data)) {
     const now = Date.now();
-    const clash = recent.data.data.some((e) =>
+    const live = recent.data.data.some((e) =>
       (e.user_number === phone || e.context_details?.recipient_phone_number === phone) &&
-      now - new Date(e.created_at).getTime() < NUMBER_COOLDOWN_MS);
-    if (clash) return json(res, 429, { error: "We just called this number. Please wait two minutes before trying again." });
+      ACTIVE.has(e.status) && now - new Date(e.created_at).getTime() < STALE_MS);
+    if (live) return json(res, 429, { error: "A demo call to this number is already in progress. Try again once it ends." });
   }
 
   const r = await bolna("/call", {
