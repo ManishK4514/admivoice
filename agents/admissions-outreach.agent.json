@@ -25,21 +25,25 @@
             "agent_flow_type": "streaming",
             "llm_config": {
               "provider": "openai",
-              "model": "gpt-4.1-mini",
+              "model": "gpt-5.4-mini",
               "max_tokens": 150,
-              "temperature": 0.2
+              "temperature": 1,
+              "reasoning_effort": "none",
+              "verbosity": "low"
             }
           },
           "transcriber": {
-            "provider": "sarvam",
-            "model": "saaras:v4",
+            "provider": "bolna",
+            "model": "syl",
             "language": "en",
             "stream": true,
             "encoding": "linear16",
             "sampling_rate": 8000,
-            "endpointing": 300,
             "keywords": "Meridian,B.Tech,BCA,MBA,CSE,ECE,ISE,JEE,KCET,EAPCET,LPA,WhatsApp",
-            "delay": "medium"
+            "bolna_config": {
+              "vad_threshold": 0.55,
+              "silence_duration_ms": 600
+            }
           },
           "synthesizer": {
             "provider": "sarvam",
@@ -110,7 +114,7 @@
           "number_of_words_for_interruption": 2,
           "hangup_after_LLMCall": true,
           "call_cancellation_prompt": "SEE agents/prompts/admissions-outreach.hangup.md",
-          "incremental_delay": 650,
+          "incremental_delay": 400,
           "interruption_backoff_period": 100,
           "noise_cancellation_level": 85
         }

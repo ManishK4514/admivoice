@@ -57,3 +57,10 @@ and/or `agents/prompts/*.md`, then run:
 - New agent `c0e58680-e477-4148-9485-d7caff54ad5a` "AdmiVoice - Product Guide (web)": same Sarvam STT/TTS + timing as Asha, product-guide prompts (`agents/prompts/product-guide.*.md`), 4-min cap, no calling hours, no extractions. Push with `python3 -I scripts/push_agent.py . c0e58680-e477-4148-9485-d7caff54ad5a --agent=product-guide`.
 - Bolna Web Call SDK v3.2.0 (CDN) on the homepage hero (`public/admivoice-talk.js`). `/api/talk-session` mints a ~120 s single-use session (same-origin only, 4 per IP / 10 min, 40 / hour per instance). Env `BOLNA_GUIDE_AGENT_ID`.
 - Guide conversations live in Bolna Call History under the guide agent; the admissions dashboard/pipeline only read the outreach agent.
+
+## 2026-12-19 — Tharun call 486bf516 fixes (78% → 78.88, fee question deflected)
+- Cause: STT split "78… eight percent" into "78." + "88%"; the fee question arrived as "Can you let me know the admit?" + "T." (turn ended mid-question). Facts did contain B.Tech tuition.
+- Outreach agent: STT Sarvam → Bolna Syl (`bolna_config` vad 0.55, end-of-turn silence 600 ms), incremental_delay 650 → 400.
+- Both agents: GPT-4.1 mini → gpt-5.4-mini (temperature 1 required, reasoning_effort none, verbosity low). Clears the 31 Dec 2026 deprecation.
+- Prompts (en/hi): confirm numbers as a question and re-ask when a number looks split; ask to clarify unclear/cut-off questions instead of the counsellor fallback; answer fee questions from the fee lines.
+- Rollback: pre-change configs in the session scratchpad backups; Bolna also keeps agent versions.
