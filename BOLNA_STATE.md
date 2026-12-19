@@ -49,3 +49,4 @@ and/or `agents/prompts/*.md`, then run:
   short recap, link promise reworded ("admissions team will send it on WhatsApp shortly").
 - 2026-12-19: Built app/ (website + live demo form + dashboard), zero dependencies.
 - 2026-12-19: Deployed to Vercel (stateless, Bolna executions as lead store); dashboard sign-in with header-only key.
+- 2026-12-19: Call abec6509 (tharun) felt laggy and ignored short interruptions. Fix: incremental_delay 900→400, synth buffer 250→100, Sarvam delay medium→low, endpointing 300, words_for_interruption 2→1.
