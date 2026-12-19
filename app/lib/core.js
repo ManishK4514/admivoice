@@ -360,3 +360,27 @@ export async function handleShowcase(req, res) {
   req.query = { ...(req.query || {}), id: map[lang] };
   return handleRecording(req, res);
 }
+
+// "Talk to AdmiVoice": mints a short-lived (~120 s), single-use browser voice session for the product-guide agent.
+// The Bolna key stays here; the browser only ever gets the one-call credential.
+export async function handleTalkSession(req, res) {
+  if (req.method !== "POST") return json(res, 405, { error: "POST only" });
+  const guide = process.env.BOLNA_GUIDE_AGENT_ID;
+  if (!cfg().key || !isUuid(guide)) return json(res, 503, { error: "The voice guide isn't configured yet." });
+  let sameSite = false;
+  try { sameSite = new URL(req.headers.origin).host === req.headers.host; } catch {}
+  if (!sameSite) return json(res, 403, { error: "Start the conversation from the AdmiVoice website." });
+  if (limited(`talk:${clientIp(req)}`, 4, 10 * 60_000))
+    return json(res, 429, { error: "You've started a few conversations already. Try again in a few minutes." });
+  if (limited("talk:all", 40, 60 * 60_000)) return json(res, 429, { error: "Asha is busy right now. Try again shortly." });
+  let b = {};
+  try { b = await readJson(req); } catch { return json(res, 400, { error: "Bad request." }); }
+  const body = { agent_id: guide, user_data: {} };
+  if (b.language === "hi") body.agent_data = { language: "hi" };
+  const r = await bolna("/web-call/session", { method: "POST", body: JSON.stringify(body) });
+  if (!r.ok) {
+    console.log("[talk] session mint failed", r.status);
+    return json(res, r.status === 429 ? 429 : 502, { error: r.status === 429 ? "All lines are busy. Try again in a minute." : "Couldn't start the voice guide. Try again shortly." });
+  }
+  return json(res, 200, r.data);
+}

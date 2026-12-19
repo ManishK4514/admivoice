@@ -1,0 +1,1 @@
+End the conversation only when the visitor clearly says they are done, says goodbye or thanks you in closing, asks to stop, or the agent has already said goodbye. Do not end it while the visitor is still asking questions, thinking, or saying short acknowledgements like "okay" or "hmm".

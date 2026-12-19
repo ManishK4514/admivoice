@@ -1,0 +1,120 @@
+{
+  "agent_config": {
+    "agent_name": "AdmiVoice - Product Guide (web)",
+    "agent_welcome_message": "Hi, I'm Asha from AdmiVoice. I can explain how we automate college admissions calls, or show you how to try a live demo. Are you from a college admissions team, or just exploring?",
+    "tasks": [
+      {
+        "task_type": "conversation",
+        "toolchain": {
+          "execution": "sequential",
+          "pipelines": [
+            [
+              "transcriber",
+              "llm",
+              "synthesizer"
+            ]
+          ]
+        },
+        "tools_config": {
+          "llm_agent": {
+            "agent_type": "simple_llm_agent",
+            "agent_flow_type": "streaming",
+            "llm_config": {
+              "provider": "openai",
+              "model": "gpt-4.1-mini",
+              "max_tokens": 150,
+              "temperature": 0.3
+            }
+          },
+          "transcriber": {
+            "provider": "sarvam",
+            "model": "saaras:v4",
+            "language": "en",
+            "stream": true,
+            "encoding": "linear16",
+            "endpointing": 300,
+            "keywords": "AdmiVoice,Admivoice,Bolna,WhatsApp,dashboard,pipeline,campaign,WebConnect,B.Tech,BCA,MBA,DPDP,CRM",
+            "delay": "medium"
+          },
+          "synthesizer": {
+            "provider": "sarvam",
+            "provider_config": {
+              "voice": "Ritu (Edtech)",
+              "voice_id": "ritu_en_edtech",
+              "model": "bulbul:v4-flash",
+              "language": "en"
+            },
+            "stream": true,
+            "buffer_size": 100,
+            "audio_format": "wav"
+          },
+          "input": {
+            "provider": "plivo",
+            "format": "wav"
+          },
+          "output": {
+            "provider": "plivo",
+            "format": "wav"
+          },
+          "multilingual_config": {
+            "enabled": true,
+            "active_language": "en",
+            "language_switch_trigger": "requested_or_auto_detected",
+            "languages": {
+              "en": {
+                "synthesizer": {
+                  "provider": "sarvam",
+                  "provider_config": {
+                    "voice": "Ritu (Edtech)",
+                    "voice_id": "ritu_en_edtech",
+                    "model": "bulbul:v4-flash",
+                    "language": "en"
+                  }
+                },
+                "agent_name": "Asha",
+                "handoff_message": "Sure, let's continue in English.",
+                "system_prompt": "SEE agents/prompts/product-guide.en.md"
+              },
+              "hi": {
+                "transcriber": {
+                  "language": "hi"
+                },
+                "synthesizer": {
+                  "provider": "sarvam",
+                  "provider_config": {
+                    "voice": "Ritu (Edtech)",
+                    "voice_id": "ritu_hi_edtech",
+                    "model": "bulbul:v4-flash",
+                    "language": "hi"
+                  }
+                },
+                "agent_name": "आशा",
+                "handoff_message": "ठीक है, मैं हिंदी में बात करती हूँ।",
+                "welcome_message": "नमस्ते, मैं आशा, AdmiVoice से। मैं बता सकती हूँ कि हम college admissions calls कैसे automate करते हैं, या live demo कैसे try करें। क्या आप किसी college की admissions team से हैं?",
+                "system_prompt": "SEE agents/prompts/product-guide.hi.md"
+              }
+            }
+          }
+        },
+        "task_config": {
+          "call_terminate": 240,
+          "hangup_after_silence": 12,
+          "check_if_user_online": true,
+          "trigger_user_online_message_after": 8,
+          "voicemail": false,
+          "number_of_words_for_interruption": 2,
+          "hangup_after_LLMCall": true,
+          "call_cancellation_prompt": "SEE agents/prompts/product-guide.hangup.md",
+          "incremental_delay": 650,
+          "interruption_backoff_period": 100,
+          "noise_cancellation_level": 85
+        }
+      }
+    ]
+  },
+  "agent_prompts": {
+    "task_1": {
+      "system_prompt": "SEE agents/prompts/product-guide.en.md"
+    }
+  }
+}

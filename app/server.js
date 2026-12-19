@@ -29,6 +29,7 @@ const routes = [
   [/^\/api\/pipeline$/, core.handlePipeline],
   [/^\/api\/campaign$/, core.handleCampaign],
   [/^\/api\/showcase$/, core.handleShowcase],
+  [/^\/api\/talk-session$/, core.handleTalkSession],
   [/^\/api\/calls\/([\w-]{8,64})\/recording$/, core.handleRecording],
   [/^\/api\/calls\/([\w-]{8,64})$/, core.handleCallStatus],
   [/^\/api\/leads$/, core.handleLeads],
