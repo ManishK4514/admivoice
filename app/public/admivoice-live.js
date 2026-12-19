@@ -174,6 +174,23 @@
     pollTimer = setInterval(poll, 2500);
   }
 
+  // Shared by the demo form and the WebConnect "Call me" widget: places a real call and shows the live panel.
+  async function placeCall(body, onProgress) {
+    const site = String(body.website || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "");
+    // a different college typed with the Meridian website still pre-filled: don't use Meridian's facts for it
+    if (body.college && !/meridian/i.test(body.college) && site.startsWith("meridian.ac.in")) body.website = "";
+    const readingSite = body.website && !site.startsWith("meridian.ac.in");
+    if (onProgress) onProgress(readingSite ? "Reading " + site.split("/")[0] + " for your call…" : "Placing your call…");
+    const r = await fetch("/api/demo-call", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Could not place the call.");
+    history.replaceState(null, "", `?call=${encodeURIComponent(data.execution_id)}#demo`);
+    collegeName = (data.college && data.college.name) || body.college || "the college";
+    track(data.execution_id);
+    return data;
+  }
+  window.AdmivoiceLive = { placeCall };
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     showError("");
@@ -185,19 +202,9 @@
       phone: val("demo-phone"), city: val("demo-city"), website: val("demo-website"), volume: val("demo-volume"),
       interest: val("demo-interest"), notes: val("demo-notes"), course: val("demo-course"), language: val("demo-language"),
     };
-    const site = String(body.website || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "");
-    // a different college typed with the Meridian website still pre-filled: don't use Meridian's facts for it
-    if (body.college && !/meridian/i.test(body.college) && site.startsWith("meridian.ac.in")) body.website = "";
-    const readingSite = body.website && !site.startsWith("meridian.ac.in");
     btn.disabled = true; btn.classList.add("opacity-70");
-    label.textContent = readingSite ? "Reading " + site.split("/")[0] + " for your call…" : "Placing your call…";
     try {
-      const r = await fetch("/api/demo-call", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      const data = await r.json();
-      if (!r.ok) throw new Error(data.error || "Could not place the call.");
-      history.replaceState(null, "", `?call=${encodeURIComponent(data.execution_id)}#demo`);
-      collegeName = (data.college && data.college.name) || body.college || "the college";
-      track(data.execution_id);
+      await placeCall(body, (t) => { label.textContent = t; });
     } catch (err) {
       showError(err.message);
     } finally {

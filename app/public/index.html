@@ -849,7 +849,7 @@
                   <div class="inline-flex bg-[#F3F1EB] border border-slate-900/[0.06] rounded-full p-0.5 text-[10.5px]">
                     <button type="button" data-wc-mode="talk" class="wc-mode-btn px-2 py-0.5 rounded-full transition cursor-pointer">Talk Now</button>
                     <button type="button" data-wc-mode="chat" class="wc-mode-btn px-2 py-0.5 rounded-full transition cursor-pointer">Chat with us</button>
-                    <button type="button" data-wc-mode="callback" class="wc-mode-btn px-2 py-0.5 rounded-full transition cursor-pointer">Call me later</button>
+                    <button type="button" data-wc-mode="callback" class="wc-mode-btn px-2 py-0.5 rounded-full transition cursor-pointer">Call me</button>
                   </div>
                 </div>
 
@@ -2591,18 +2591,41 @@
         body.innerHTML =
           '<form id="wc-callback-form" class="anim-fade space-y-2.5 py-1">' +
             '<div class="text-xs font-semibold text-[#0F172A]">Request an instant AI callback</div>' +
-            '<input id="wc-phone-input" required type="tel" pattern="[+0-9\\s-]{10,16}" placeholder="+91 98765 43210" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3 py-2 text-xs font-mono text-[#0F172A] placeholder-[#94A3B8] focus:outline-none" />' +
-            '<select class="w-full bg-[#FAF9F6] border border-slate-900/12 rounded-xl px-3 py-2 text-xs text-[#0F172A] focus:outline-none"><option>English</option><option>हिन्दी (Hindi)</option><option>తెలుగు (Telugu)</option><option>தமிழ் (Tamil)</option><option>ಕನ್ನಡ (Kannada)</option><option>मराठी (Marathi)</option></select>' +
-            '<button type="submit" class="w-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold py-2.5 rounded-full transition cursor-pointer">Call me later / now</button>' +
+            '<input id="wc-name-input" required type="text" autocomplete="name" placeholder="Your name" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3 py-2 text-xs text-[#0F172A] placeholder-[#94A3B8] focus:outline-none" />' +
+            '<input id="wc-phone-input" required type="tel" inputmode="tel" autocomplete="tel" pattern="[+0-9\\s-]{10,16}" placeholder="+91 98765 43210" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3 py-2 text-xs font-mono text-[#0F172A] placeholder-[#94A3B8] focus:outline-none" />' +
+            '<select id="wc-lang" class="w-full bg-[#FAF9F6] border border-slate-900/12 rounded-xl px-3 py-2 text-xs text-[#0F172A] focus:outline-none"><option value="en">English</option><option value="hi">हिन्दी (Hindi)</option></select>' +
+            '<button id="wc-call-btn" type="submit" class="w-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold py-2.5 rounded-full transition cursor-pointer">Call me now</button>' +
+            '<p id="wc-call-msg" class="hidden text-[11px] leading-snug"></p>' +
           '</form>';
         const cbForm = document.getElementById('wc-callback-form');
         if (cbForm) {
           cbForm.addEventListener('submit', function (e) {
             e.preventDefault();
-            const phone = document.getElementById('wc-phone-input');
-            const num = phone && phone.value.trim() ? phone.value.trim() : '+91 number';
-            cbForm.reset();
-            showToast('Instant AI callback queued for ' + num + ' via ' + APP.domain);
+            const btn = document.getElementById('wc-call-btn');
+            const msg = document.getElementById('wc-call-msg');
+            const collegeInput = document.getElementById('demo-college');
+            const body = {
+              name: document.getElementById('wc-name-input').value,
+              phone: document.getElementById('wc-phone-input').value,
+              language: document.getElementById('wc-lang').value,
+              college: collegeInput && collegeInput.value.trim() ? collegeInput.value.trim() : '',
+              website: APP.domain,
+              interest: 'WebConnect callback',
+            };
+            msg.className = 'hidden text-[11px] leading-snug';
+            btn.disabled = true; btn.classList.add('opacity-70');
+            if (!window.AdmivoiceLive) { btn.disabled = false; return; }
+            window.AdmivoiceLive.placeCall(body, function (t) { btn.textContent = t; })
+              .then(function () {
+                cbForm.reset();
+                msg.textContent = '✓ Calling you now. Follow the live call below.';
+                msg.className = 'text-[11px] leading-snug text-[#047857]';
+              })
+              .catch(function (err) {
+                msg.textContent = err.message;
+                msg.className = 'text-[11px] leading-snug text-[#B91C1C]';
+              })
+              .finally(function () { btn.disabled = false; btn.classList.remove('opacity-70'); btn.textContent = 'Call me now'; });
           });
         }
       } else {
