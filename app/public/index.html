@@ -1013,7 +1013,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label for="demo-website" class="block text-xs font-medium text-[#334155] mb-1.5">College website</label>
+                <label for="demo-website" class="block text-xs font-medium text-[#334155] mb-1.5">College website <span class="text-[#94A3B8] font-normal">(read live for your call)</span></label>
                 <input id="demo-website" type="text" value="www.meridian.ac.in" placeholder="www.yourcollege.ac.in" class="w-full bg-[#FAF9F6] border border-slate-900/12 focus:border-[#7C3AED] focus:bg-white rounded-xl px-3.5 py-2.5 text-[13.5px] font-mono text-[#0F172A] placeholder-[#94A3B8] focus:outline-none transition" />
               </div>
               <div>
@@ -1934,12 +1934,23 @@
       spawnPacket(['ct', 'te'], 'violet', 0.022, 160);
       spawnPacket(['ca', 'ae'], 'teal', 0.022, 340);
 
-      setTimeout(function () {
-        APP.isScanning = false;
-        setGlobalDomain(urlVal);
-        spawnPacket(['ca', 'ae'], 'emerald', 0.024, 0);
-        showToast('Synced ' + APP.domain + ' (' + APP.pagesCount + ' pages) across Admivoice');
-      }, 1200);
+      fetch('/api/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ website: urlVal }) })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+          APP.isScanning = false;
+          if (!res.ok) { renderConstellationBar(); showToast(res.d.error || 'Could not sync that website'); return; }
+          const d = res.d;
+          setGlobalDomain(d.domain || urlVal);
+          if (d.pages) APP.pagesCount = d.pages;
+          renderConstellationBar();
+          const col = document.getElementById('demo-college');
+          if (col && d.name) col.value = d.name;
+          spawnPacket(['ca', 'ae'], 'emerald', 0.024, 0);
+          if (d.source === 'website') showToast('Synced ' + d.name + ': ' + d.pages + ' pages, ' + d.facts_count + ' facts. Book a demo call to hear the agent use them.');
+          else if (d.source === 'demo') showToast('Meridian demo profile loaded (fictional college)');
+          else showToast('Could not read facts from ' + (d.domain || urlVal) + '. The agent will defer specifics to a counsellor.');
+        })
+        .catch(function () { APP.isScanning = false; renderConstellationBar(); showToast('Could not sync that website'); });
     }
 
     function computeROI(enquiries) {

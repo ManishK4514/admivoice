@@ -1,7 +1,7 @@
 {
   "agent_config": {
     "agent_name": "AdmiVoice - Admissions Outreach",
-    "agent_welcome_message": "Hello {{student_name}}, this is Asha, an AI admissions assistant from Meridian Institute, calling about your {{course}} enquiry. Is this a good time to talk for two minutes?",
+    "agent_welcome_message": "Hello {{student_name}}, this is Asha, an AI admissions assistant for {{college_name}}, on a demo call about your {{course}} enquiry. Is this a good time to talk for two minutes?",
     "calling_guardrails": {
       "call_start_hour": 9,
       "call_end_hour": 20
@@ -95,7 +95,7 @@
                 },
                 "agent_name": "आशा",
                 "handoff_message": "ठीक है, मैं हिंदी में बात करती हूँ।",
-                "welcome_message": "नमस्ते {{student_name}} जी, मैं आशा बोल रही हूँ, Meridian Institute की AI admissions assistant। आपने {{course}} के बारे में enquiry की थी। क्या अभी दो मिनट बात कर सकते हैं?",
+                "welcome_message": "नमस्ते {{student_name}} जी, मैं आशा, {{college_name}} की AI admissions assistant, एक demo call पर। आपने {{course}} के बारे में enquiry की थी। क्या अभी दो मिनट बात कर सकते हैं?",
                 "system_prompt": "SEE agents/prompts/admissions-outreach.hi.md"
               }
             }

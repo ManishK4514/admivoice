@@ -22,7 +22,7 @@
     "balance-low": "The Bolna wallet balance is too low to place calls.",
   };
 
-  let pollTimer = null, tickTimer = null, startedAt = 0, executionId = null, misses = 0;
+  let pollTimer = null, tickTimer = null, startedAt = 0, executionId = null, misses = 0, collegeName = "the college";
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pretty = (v) => (v == null || v === "" ? "—" : String(v).replace(/_/g, " "));
@@ -147,7 +147,7 @@
 
     const st = data.status;
     if (st === "queued" || st === "initiated" || st === "scheduled") { setStep("queued"); setHeader("Placing your call…", "Keep your phone close."); }
-    else if (st === "ringing") { setStep("ringing"); setHeader("Your phone is ringing 📞", "Pick up. Asha from Meridian Institute is calling."); }
+    else if (st === "ringing") { setStep("ringing"); setHeader("Your phone is ringing 📞", "Pick up. Asha from " + collegeName + " is calling."); }
     else if (st === "in-progress") { setStep("in-progress"); setHeader("You're talking to Asha", "Try asking about hostel fees, placements, or switch to Hindi."); }
     else if (st === "call-disconnected") { setStep("done"); setHeader("Call ended. Analysing the conversation…", "Extracting outcome, eligibility and next steps."); }
 
@@ -185,12 +185,18 @@
       phone: val("demo-phone"), city: val("demo-city"), website: val("demo-website"), volume: val("demo-volume"),
       interest: val("demo-interest"), notes: val("demo-notes"), course: val("demo-course"), language: val("demo-language"),
     };
-    btn.disabled = true; btn.classList.add("opacity-70"); label.textContent = "Placing your call…";
+    const site = String(body.website || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "");
+    // a different college typed with the Meridian website still pre-filled: don't use Meridian's facts for it
+    if (body.college && !/meridian/i.test(body.college) && site.startsWith("meridian.ac.in")) body.website = "";
+    const readingSite = body.website && !site.startsWith("meridian.ac.in");
+    btn.disabled = true; btn.classList.add("opacity-70");
+    label.textContent = readingSite ? "Reading " + site.split("/")[0] + " for your call…" : "Placing your call…";
     try {
       const r = await fetch("/api/demo-call", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const data = await r.json();
       if (!r.ok) throw new Error(data.error || "Could not place the call.");
       history.replaceState(null, "", `?call=${encodeURIComponent(data.execution_id)}#demo`);
+      collegeName = (data.college && data.college.name) || body.college || "the college";
       track(data.execution_id);
     } catch (err) {
       showError(err.message);

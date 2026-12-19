@@ -1,6 +1,7 @@
 // Shared logic for the AdmiVoice demo — used by Vercel functions (api/*.js) and the local server (server.js).
 // Stateless: Bolna's execution history is the source of truth for leads, so it runs on serverless hosts.
 import { Readable } from "node:stream";
+import { getCollegeProfile, normalizeDomain } from "./college.js";
 
 const COURSES = ["B.Tech CSE", "B.Tech AI and Data Science", "B.Tech ECE", "B.Tech ISE", "BCA", "MBA", "MBA Finance"];
 const DEFAULT_COURSE = "B.Tech AI and Data Science";
@@ -156,12 +157,17 @@ export async function handleDemoCall(req, res) {
     if (live) return json(res, 429, { error: "A demo call to this number is already in progress. Try again once it ends." });
   }
 
+  const college = await getCollegeProfile({ name: b.college, website: b.website });
+
   const r = await bolna("/call", {
     method: "POST",
     body: JSON.stringify({
       agent_id: cfg().agentId,
       recipient_phone_number: phone,
-      user_data: { student_name: name.split(/\s+/)[0], course, agent_language: language },
+      user_data: {
+        student_name: name.split(/\s+/)[0], course, agent_language: language,
+        college_name: college.name, college_facts: college.facts,
+      },
     }),
   });
 
@@ -172,8 +178,8 @@ export async function handleDemoCall(req, res) {
     return json(res, 502, { error: `Could not place the call: ${text}` });
   }
 
-  console.log(`[demo-call] queued ${r.data.execution_id} → ${maskPhone(phone)} (${course}, ${language}) college="${clean(b.college, 120)}" interest="${clean(b.interest, 60)}"`);
-  return json(res, 200, { execution_id: r.data.execution_id, status: r.data.status || "queued" });
+  console.log(`[demo-call] queued ${r.data.execution_id} → ${maskPhone(phone)} (${course}, ${language}) facts=${college.source}/${college.pages}p`);
+  return json(res, 200, { execution_id: r.data.execution_id, status: r.data.status || "queued", college: { name: college.name, source: college.source, pages: college.pages } });
 }
 
 async function fetchOwnExecution(id) {
@@ -229,4 +235,14 @@ export async function handleLeads(req, res) {
 export async function handleHealth(_req, res) {
   const { key, agentId, adminToken } = cfg();
   return json(res, 200, { ok: Boolean(key && agentId), agent_configured: Boolean(agentId), dashboard_protected: Boolean(adminToken), ist_hour: istHour() });
+}
+
+// Hero "Sync Site": fetch a college website and report what the agent will know.
+export async function handleSync(req, res) {
+  if (req.method !== "POST") return json(res, 405, { error: "Method not allowed" });
+  let b; try { b = await readJson(req); } catch { return json(res, 400, { error: "Invalid request." }); }
+  if (!normalizeDomain(b.website)) return json(res, 400, { error: "Enter a website like rvce.edu.in" });
+  if (limited(`sync:${clientIp(req)}`, 12, 10 * 60_000)) return json(res, 429, { error: "Too many syncs. Please wait a few minutes." });
+  const p = await getCollegeProfile({ name: b.name, website: b.website });
+  return json(res, 200, { name: p.name, domain: p.domain, source: p.source, pages: p.pages, facts_count: p.source === "website" ? p.facts.split("\n").length - 1 : p.source === "demo" ? 9 : 0, highlights: p.highlights });
 }

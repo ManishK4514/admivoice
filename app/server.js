@@ -25,6 +25,7 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; cha
 
 const routes = [
   [/^\/api\/demo-call$/, core.handleDemoCall],
+  [/^\/api\/sync$/, core.handleSync],
   [/^\/api\/calls\/([\w-]{8,64})\/recording$/, core.handleRecording],
   [/^\/api\/calls\/([\w-]{8,64})$/, core.handleCallStatus],
   [/^\/api\/leads$/, core.handleLeads],
